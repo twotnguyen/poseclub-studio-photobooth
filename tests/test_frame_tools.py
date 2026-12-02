@@ -74,6 +74,11 @@ class SlotsManifestTest(unittest.TestCase):
             self.assertTrue(path.exists(), f'missing frame: {rel}')
             with Image.open(path) as im:
                 self.assertEqual(list(im.size), meta['size'], f'wrong size: {rel}')
+                alpha = im.convert('RGBA').getchannel('A')
+                for slot in meta['slots']:
+                    x1, y1, x2, y2 = slot['box']
+                    center = ((x1 + x2) // 2, (y1 + y2) // 2)
+                    self.assertLess(alpha.getpixel(center), 10, f'slot center is opaque: {rel} {center}')
             self.assertEqual(len(meta['slots']), expected[folder][1], f'wrong slot count: {rel}')
             for slot in meta['slots']:
                 x1, y1, x2, y2 = slot['box']

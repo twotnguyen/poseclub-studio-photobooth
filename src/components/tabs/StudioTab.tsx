@@ -157,8 +157,8 @@ export const StudioTab: React.FC<StudioTabProps> = ({ language }) => {
           <div className="p-2 sm:p-4 bg-[#FAF8F5] border-t border-black/10 grid grid-cols-3 gap-1 sm:gap-3 text-center">
             {t.highlights.map((h, i) => (
               <div key={i}>
-                <p className="text-xs font-semibold text-black">{h.title}</p>
-                <p className="text-[11px] text-black/60 mt-0.5">{h.desc}</p>
+                <p className="text-[11px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-semibold text-black leading-tight">{h.title}</p>
+                <p className="text-[11px] text-black/60 mt-0.5 hidden sm:block [@media(max-height:500px)]:hidden">{h.desc}</p>
               </div>
             ))}
           </div>

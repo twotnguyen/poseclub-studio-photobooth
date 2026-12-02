@@ -21,7 +21,7 @@ This document defines core architectural principles, behavioral rules, design gu
 ### 🚫 Non-Negotiable Rule 1: Zero-Scroll Single-Screen Layout (`h-[100dvh]`)
 * Every tab and view MUST fit comfortably inside the screen height (`h-[100dvh] overflow-hidden`).
 * **NEVER** introduce vertical scrollbars to the outer body or main tab containers.
-* Use proportional sizing, compact paddings, and flex/grid distribution to ensure all interactive elements remain visible without scrolling on standard screens (720px - 1080px height).
+* Use proportional sizing, compact paddings, and flex/grid distribution so every control stays visible at every size in the Rule 4 matrix.
 
 ### 🔒 Non-Negotiable Rule 2: 100% Client-Side Processing & Privacy
 * All camera streams, image cropping, filter application, and canvas exports run strictly on the user's browser.
@@ -31,6 +31,21 @@ This document defines core architectural principles, behavioral rules, design gu
 ### 🌐 Non-Negotiable Rule 3: Strict Bilingual Parity (`vi` & `en`)
 * Any new UI string, label, button, or notification MUST be added to both `vi` and `en` in `src/i18n/translations.ts`.
 * The application must support instant 1-click language toggling via the `[ VI | EN ]` switcher on the navigation bar.
+
+### 📱 Non-Negotiable Rule 4: Separate Desktop and Mobile Layouts
+* Design by **shape**, not just width: `sm:`/`md:`/`lg:` choose the column structure; height queries (`max-height:800px`, `700px`, `500px`) compact vertically. Landscape phone is not a small desktop.
+* Verify every tab and every booth step in both `vi` and `en` at this matrix:
+
+| Class | Sizes | Required layout |
+|---|---|---|
+| Phone portrait | 375×812, 390×844 | single column; footer pinned; nothing clipped |
+| Short phone | 375×667 | compact title/cards; footer fully visible |
+| Phone landscape | 667×375, 844×390 | `max-height:500px` layout: 48px header, frame picker in one row, secondary text hidden |
+| Tablet | 768×1024, 1024×768 | `sm:`/`md:` grid; no absolutely positioned button outside viewport |
+| Desktop | 1280×800, 1920×1080 | full layout; centered decoration never overlaps controls |
+
+* Browser gate per size: `document.documentElement.scrollHeight === innerHeight`, `scrollWidth === innerWidth`, every interactive element's rect inside the viewport, and no two visible controls overlapping >25% area.
+* If an element does not fit, hide or stack it — never shrink primary buttons or drop their labels to make room.
 
 ---
 
@@ -103,7 +118,7 @@ src/
    * **Left Column**: Live Photostrip Progress Preview displaying the exact chosen style and theme. When a shot is taken, the photo immediately appears in the corresponding slot with the active filter.
    * **Right Column**: Live video viewfinder with countdown overlay, white flash animation (220ms), and shutter sound.
 3. **Canvas 300 DPI Export**:
-   * Tất cả 72 khung đã đăng ký đều có overlay PNG; ảnh xuất dùng đúng kích thước pixel của PNG nguồn: style 1/2/3/4/6 xuất ở 1240 x 1844 px; style 5 (ngang) xuất ở 1844 x 1240 px.
+   * Tất cả 72 khung đã đăng ký đều có overlay PNG; ảnh xuất dùng đúng kích thước pixel của PNG nguồn: style 1/2/3/5/6 xuất ở 1240 x 1844 px; app style 4 (6 ảnh ngang, thư mục nguồn `style-5-grid-2x3/`) xuất ở 1844 x 1240 px. Bảng đổi số legacy nằm ở `FrameThemes.ts` (`LEGACY_STYLE_TO_APP_STYLE`).
    * Card ảnh đơn lẻ: 1200 x 1500 px. Mọi PNG xuất đều mang chunk pHYs 300 DPI (`pngDpi.ts`); khổ giấy do hộp thoại in chọn.
    * In ấn qua `@media print { @page { size: auto; margin: 0; } }`.
 

@@ -58,7 +58,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   return (
     <>
-      <header className="h-16 border-b border-black/10 bg-[#FAF8F5]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between select-none z-50 sticky top-0">
+      <header className="h-16 [@media(max-height:500px)]:h-12 border-b border-black/10 bg-[#FAF8F5]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between select-none z-50 sticky top-0">
         {/* Brand Logo */}
         <Link
           to="/"

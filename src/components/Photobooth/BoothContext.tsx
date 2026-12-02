@@ -4,7 +4,7 @@ import { TRANSLATIONS, type Language } from '../../i18n/translations';
 import type { FilterType, FrameTheme } from './types';
 import { getThemesForStyle, type ThemeConfig } from './FrameThemes';
 import { getFilterCss } from './color';
-import { buildUploadedShots } from './upload';
+import { buildUploadedShots, decodeUploadedShots, validateUploadFiles, MAX_TOTAL_UPLOAD_BYTES } from './upload';
 import { shouldRestartCapture, isStripComplete } from './strip';
 import { sounds } from './SoundEffects';
 import {
@@ -413,13 +413,15 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
 
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
-    if (files.length !== totalShots) {
-      setUploadError(t.uploadCountError.replace('{count}', String(totalShots)));
-      e.target.value = '';
-      return;
-    }
-    if (files.some((file) => !file.type.startsWith('image/') || file.size > 20 * 1024 * 1024)) {
-      setUploadError(t.uploadFailed);
+    const validationError = validateUploadFiles(files, totalShots);
+    if (validationError) {
+      setUploadError(
+        validationError === 'count'
+          ? t.uploadCountError.replace('{count}', String(totalShots))
+          : validationError === 'total'
+            ? t.uploadTooLarge.replace('{limit}', String(Math.round(MAX_TOTAL_UPLOAD_BYTES / (1024 * 1024))))
+            : t.uploadFailed
+      );
       e.target.value = '';
       return;
     }
@@ -432,7 +434,7 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
         reader.readAsDataURL(file);
       })));
       const uploaded = buildUploadedShots(dataUrls, totalShots);
-      if (!uploaded) {
+      if (!uploaded || !(await decodeUploadedShots(uploaded))) {
         setUploadError(t.uploadFailed);
         return;
       }

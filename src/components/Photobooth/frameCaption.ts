@@ -37,3 +37,16 @@ export const captionTextColor = (r: number, g: number, b: number, a = 255): stri
   const luminance = 0.299 * blend(r) + 0.587 * blend(g) + 0.114 * blend(b);
   return luminance > 150 ? '#111111' : '#FFFFFF';
 };
+
+/** Averages a patch so a gradient or a sticker edge cannot decide the text color alone. */
+export const sampleCaptionRgba = (pixels: Uint8ClampedArray): [number, number, number, number] => {
+  const count = pixels.length / 4;
+  let r = 0, g = 0, b = 0, a = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    r += pixels[i];
+    g += pixels[i + 1];
+    b += pixels[i + 2];
+    a += pixels[i + 3];
+  }
+  return [Math.round(r / count), Math.round(g / count), Math.round(b / count), Math.round(a / count)];
+};

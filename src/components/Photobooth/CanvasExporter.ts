@@ -1,10 +1,11 @@
 import type { FilterType, FrameTheme } from './types';
 import { getThemeById } from './FrameThemes';
 import { getFilterCss } from './color';
-import { getFrameCaptionBox, captionTextColor, formatCaptionText } from './frameCaption';
+import { getFrameCaptionBox, captionTextColor, formatCaptionText, sampleCaptionRgba } from './frameCaption';
 import { withPngDpi } from './pngDpi';
 import { buildPrintDocument } from './printDocument';
 import { buildZip } from './zip.ts';
+import { loadImage } from './imageLoader.ts';
 
 interface RenderOptions {
   images: string[];
@@ -12,16 +13,6 @@ interface RenderOptions {
   filter: FilterType;
   customFooterText?: string;
 }
-
-export const loadImage = (src: string): Promise<HTMLImageElement> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = (e) => reject(e);
-    img.src = src;
-  });
-};
 
 export const applyCanvasFilter = (ctx: CanvasRenderingContext2D, filter: FilterType) => {
   ctx.filter = getFilterCss(filter);
@@ -109,8 +100,14 @@ export const renderPhotostripToCanvas = async (options: RenderOptions): Promise<
     const caption = getFrameCaptionBox(canvas.width, canvas.height, themeCfg.slots, captionText);
     if (caption) {
       if (document.fonts?.load) await document.fonts.load('600 48px "Playfair Display"');
-      const [r, g, b, a] = ctx.getImageData(caption.centerX, caption.centerY, 1, 1).data;
-      ctx.fillStyle = captionTextColor(r, g, b, a);
+      const sampleSize = 21;
+      const sample = ctx.getImageData(
+        Math.round(caption.centerX - sampleSize / 2),
+        Math.round(caption.centerY - sampleSize / 2),
+        sampleSize,
+        sampleSize
+      );
+      ctx.fillStyle = captionTextColor(...sampleCaptionRgba(sample.data));
       ctx.font = `600 ${caption.fontSize}px "Playfair Display", "Cormorant Garamond", Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

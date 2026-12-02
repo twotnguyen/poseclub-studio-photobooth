@@ -16,11 +16,13 @@ export const FrameMockup: React.FC<FrameMockupProps> = ({ styleId }) => {
   return (
     <div className="relative w-full h-auto aspect-[150/116] max-h-[92px] sm:max-h-none flex items-center justify-center">
       <div
-        className="relative shadow-md"
+        className={`relative shadow-md ${
+          isLandscape
+            ? 'w-full h-auto max-[639px]:w-auto max-[639px]:h-full'
+            : 'h-full w-auto'
+        }`}
         style={{
           aspectRatio: `${fw} / ${fh}`,
-          width: isLandscape ? '100%' : 'auto',
-          height: isLandscape ? 'auto' : '100%',
           backgroundColor: '#0C0C0C',
           border: '1px solid rgba(255, 255, 255, 0.15)',
         }}

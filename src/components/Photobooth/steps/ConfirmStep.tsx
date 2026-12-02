@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Check, Download, Minus, Plus, Printer, RotateCcw, Sparkles } from 'lucide-react';
 import { isStripComplete } from '../strip';
 import { useBooth } from '../BoothContext';
+import { StepBrand, StepFooter } from './StepFooter';
 
 export const ConfirmStep: React.FC = () => {
   const {
@@ -20,13 +21,13 @@ export const ConfirmStep: React.FC = () => {
   const columnCount = Math.min(Math.max(new Set(slots.map((s) => Math.round(s.x / 10))).size, 1), 4);
   const isLandscapeFrame = slot ? slot.w > slot.h : false;
   const frameSizeClass = isLandscapeFrame
-    ? 'w-28 sm:w-32 [@media(max-height:500px)]:w-14 lg:w-[min(46vw,520px)] xl:w-[min(64vw,670px)]'
-    : 'w-28 sm:w-32 [@media(max-height:500px)]:w-14 lg:w-[min(260px,36vh)] xl:w-[min(310px,42vh)]'
+    ? 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(46vw,520px)] xl:w-[min(64vw,670px)]'
+    : 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(260px,36vh)] xl:w-[min(310px,42vh)]';
   return (
-    <div className="h-full flex flex-col pb-1 sm:pb-2 [@media(max-height:500px)]:pb-0">
-      <div className="shrink-0 text-center pt-1 pb-1 sm:pt-2 sm:pb-3 [@media(max-height:500px)]:py-0">
+    <div className="h-full flex flex-col pb-1 [@media(max-height:500px)]:pb-0">
+      <div className="shrink-0 text-center pt-1 pb-1 sm:pt-2 sm:pb-3 [@media(max-height:700px)]:py-0 [@media(max-height:500px)]:py-0">
         <div className="mx-auto h-px w-10 bg-[#C5A880]/60 mb-1" />
-        <h2 className="font-editorial text-[clamp(22px,3vw,40px)] leading-none text-black font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase">
+        <h2 className="font-editorial text-[clamp(22px,3vw,40px)] [@media(max-height:500px)]:text-lg leading-none text-black font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase">
           {t.step4Title}
         </h2>
         <p className="mt-1 text-[10px] sm:text-[11px] [@media(max-height:500px)]:hidden text-black/45 font-mono tracking-wider">
@@ -34,20 +35,20 @@ export const ConfirmStep: React.FC = () => {
         </p>
       </div>
 
-      <div className="flex-1 min-h-0 w-full grid content-center grid-cols-1 [@media(max-height:500px)]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 lg:gap-6 [@media(max-height:500px)]:gap-1 px-3 sm:px-8 [@media(max-height:500px)]:px-2">
+      <div className="flex-1 min-h-0 w-full grid content-center grid-cols-1 [@media(max-height:500px)]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 lg:gap-6 [@media(max-height:700px)]:gap-2 [@media(max-height:500px)]:gap-1 px-3 sm:px-8 [@media(max-height:500px)]:px-2">
         <div className="hidden xl:block" aria-hidden="true" />
 
         <div className="order-1 lg:order-1 xl:order-2 lg:col-start-1 xl:col-start-2 lg:translate-y-3 flex flex-col items-center justify-center min-h-0 justify-self-center">
           <div className="relative border border-[#C5A880]/45 bg-white/70 p-2.5 sm:p-4 [@media(max-height:500px)]:p-1 shadow-[0_18px_45px_rgba(12,12,12,0.09)]">
             {renderCustomFrame(frameSizeClass)}
           </div>
-          <div className={`mt-2.5 [@media(max-height:500px)]:mt-1 flex ${frameSizeClass} items-center gap-2`}>
+          <div className={`mt-2.5 [@media(max-height:500px)]:hidden flex ${frameSizeClass} items-center gap-2`}>
             <span className="h-px flex-1 bg-[#C5A880]/45" />
             <span className="font-script text-lg sm:text-xl leading-none text-black/70">studio</span>
             <span className="h-px flex-1 bg-[#C5A880]/45" />
           </div>
         </div>
-        <aside className="order-2 lg:order-2 xl:order-3 lg:col-start-2 xl:col-start-3 justify-self-center w-full lg:w-[320px] xl:w-[360px] max-w-full min-h-0 flex flex-col gap-3 md:gap-4 [@media(max-height:500px)]:gap-1.5">
+        <aside className="order-2 lg:order-2 xl:order-3 lg:col-start-2 xl:col-start-3 justify-self-center w-full lg:w-[320px] xl:w-[360px] max-w-full min-h-0 flex flex-col gap-3 md:gap-4 [@media(max-height:700px)]:gap-2 [@media(max-height:500px)]:gap-1.5">
           <div className="flex items-center justify-between border-b border-black/10 pb-2 [@media(max-height:500px)]:pb-1">
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] text-black/50">
               {t.quantityLabel}
@@ -102,7 +103,7 @@ export const ConfirmStep: React.FC = () => {
 
           {exportError && <p role="alert" className="text-xs text-red-700 font-mono">{exportError}</p>}
 
-          <div className="mt-auto space-y-2 [@media(max-height:500px)]:space-y-1">
+          <div className="mt-auto space-y-2 [@media(max-height:700px)]:space-y-1 [@media(max-height:500px)]:space-y-1">
             <button
               onClick={handleDownload}
               disabled={isExporting}
@@ -153,24 +154,28 @@ export const ConfirmStep: React.FC = () => {
         </aside>
       </div>
 
-      <div className="shrink-0 w-full flex items-center justify-between px-3 sm:px-8 pt-2 [@media(max-height:500px)]:pt-0">
-        <button
-          onClick={() => { startNewStrip(); goTo('frame'); }}
-          className="group flex items-center gap-2 text-black/55 hover:text-black transition-colors cursor-pointer"
-        >
-          <span className="w-11 h-11 rounded-full border border-black/25 group-hover:border-black group-hover:bg-black group-hover:text-white flex items-center justify-center transition-colors">
-            <RotateCcw className="w-3.5 h-3.5" />
-          </span>
-          <span className="font-mono text-[10px] sm:text-xs tracking-wider uppercase">{t.newStripBtn}</span>
-        </button>
-
-        <button
-          onClick={backToHome}
-          className="px-5 sm:px-7 py-2 min-h-11 [@media(max-height:500px)]:py-1 rounded-full border border-black/30 hover:border-black hover:bg-black hover:text-white font-mono text-[10px] sm:text-xs tracking-wider uppercase transition-colors cursor-pointer"
-        >
-          {t.returnHomeBtn}
-        </button>
-      </div>
+      <StepFooter
+        back={
+          <button
+            onClick={() => { startNewStrip(); goTo('frame'); }}
+            className="group flex items-center gap-2 text-black/55 hover:text-black transition-colors cursor-pointer"
+          >
+            <span className="w-11 h-11 sm:w-14 sm:h-14 [@media(max-height:500px)]:w-12 [@media(max-height:500px)]:h-12 rounded-full border border-black/25 group-hover:border-black group-hover:bg-black group-hover:text-white flex items-center justify-center transition-colors">
+              <RotateCcw className="w-3.5 h-3.5" />
+            </span>
+            <span className="font-mono text-[10px] sm:text-xs tracking-wider uppercase">{t.newStripBtn}</span>
+          </button>
+        }
+        center={<StepBrand />}
+        next={
+          <button
+            onClick={backToHome}
+            className="px-5 sm:px-7 py-2 min-h-11 [@media(max-height:500px)]:py-1 rounded-full border border-black/30 hover:border-black hover:bg-black hover:text-white font-mono text-[10px] sm:text-xs tracking-wider uppercase transition-colors cursor-pointer"
+          >
+            {t.returnHomeBtn}
+          </button>
+        }
+      />
     </div>
   );
 };

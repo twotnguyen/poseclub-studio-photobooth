@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getFrameCaptionBox, formatCaptionText, type CaptionBox, type PhotoSlotBounds } from '../src/components/Photobooth/frameCaption.ts';
+import { getFrameCaptionBox, formatCaptionText, sampleCaptionRgba, type CaptionBox, type PhotoSlotBounds } from '../src/components/Photobooth/frameCaption.ts';
 import { CUSTOM_FRAMES } from '../src/components/Photobooth/FrameThemes.ts';
 
 function assertCaptionFits(box: CaptionBox, width: number, height: number, slots: PhotoSlotBounds[]): void {
@@ -64,4 +64,14 @@ test('every registered frame leaves room for the caption below its slots', () =>
 test('caption text preserves the letter case typed by the customer', () => {
   assert.equal(formatCaptionText('  zTwtz  '), 'zTwtz');
   assert.equal(formatCaptionText('Happy Birthday'), 'Happy Birthday');
+});
+
+test('caption color samples an area instead of a single pixel', () => {
+  const pixels = new Uint8ClampedArray([
+    0, 0, 0, 255,
+    255, 255, 255, 255,
+    100, 100, 100, 0,
+    200, 200, 200, 255,
+  ]);
+  assert.deepEqual([...sampleCaptionRgba(pixels)], [139, 139, 139, 191]);
 });

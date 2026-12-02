@@ -27,6 +27,9 @@ export const CaptureStep: React.FC = () => {
             : `${t.step3SubtitleNormal} 0${Math.min(currentShotIndex + 1, totalShots)}/0${totalShots}`}
         </p>
         {uploadError && <p role="alert" className="text-[11px] text-red-600 font-mono">{uploadError}</p>}
+        <p className="text-[11px] [@media(max-height:500px)]:hidden text-black/60 font-mono tracking-wider">
+          {t.sessionNotice}
+        </p>
 
       </div>
 
@@ -43,7 +46,7 @@ export const CaptureStep: React.FC = () => {
 
         <div className="order-1 md:order-2 w-full md:w-auto md:justify-self-center flex flex-col items-center justify-center">
           <div
-            className="relative w-full h-auto max-h-[min(50dvh,440px)] [@media(max-height:500px)]:max-h-[29vh] md:w-auto md:h-[min(46vh,400px)] overflow-hidden border-2 border-black bg-black shadow-2xl flex items-center justify-center"
+            className="relative w-full h-auto max-h-[min(50dvh,440px)] [@media(max-height:500px)]:max-h-[36vh] md:w-auto md:h-[min(46vh,400px)] overflow-hidden border-2 border-black bg-black shadow-2xl flex items-center justify-center"
             style={{ aspectRatio: cameraRatio }}
           >
             <video
@@ -94,19 +97,19 @@ export const CaptureStep: React.FC = () => {
             </div>
 
             {!cameraActive && cameraError && (
-              <div className="absolute inset-0 z-20 bg-stone-900 p-6 flex flex-col items-center justify-center text-center space-y-3 text-white">
+              <div className="absolute inset-0 z-20 bg-stone-900 p-6 [@media(max-height:500px)]:p-2 flex flex-col items-center justify-center text-center space-y-3 [@media(max-height:500px)]:space-y-1 text-white">
                 <Camera className="w-10 h-10 opacity-60" />
-                <p className="text-xs max-w-sm text-stone-300">{cameraError}</p>
+                <p className="text-xs [@media(max-height:500px)]:text-[10px] max-w-sm text-stone-300">{cameraError}</p>
                 <div className="flex gap-2">
                   <button
                     onClick={startCamera}
-                    className="px-4 py-2 bg-white text-black text-xs font-semibold rounded-full hover:bg-stone-200"
+                    className="px-4 py-2 [@media(max-height:500px)]:px-2 [@media(max-height:500px)]:py-0.5 [@media(max-height:500px)]:min-h-9 bg-white text-black text-xs [@media(max-height:500px)]:text-[10px] font-semibold rounded-full hover:bg-stone-200"
                   >
                     {t.retryCamera}
                   </button>
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2 border border-white/40 text-white text-xs rounded-full hover:bg-white/10"
+                    className="px-4 py-2 [@media(max-height:500px)]:px-2 [@media(max-height:500px)]:py-0.5 [@media(max-height:500px)]:min-h-9 border border-white/40 text-white text-xs [@media(max-height:500px)]:text-[10px] rounded-full hover:bg-white/10"
                   >
                     {t.uploadBtn}
                   </button>
@@ -145,7 +148,7 @@ export const CaptureStep: React.FC = () => {
           <button
             onClick={() => goTo('theme')}
             disabled={isSessionActive}
-            className="w-11 h-11 sm:w-14 sm:h-14 rounded-full border border-black/40 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black disabled:opacity-40 cursor-pointer"
+            className="w-11 h-11 sm:w-14 sm:h-14 [@media(max-height:500px)]:w-12 [@media(max-height:500px)]:h-12 rounded-full border border-black/40 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black disabled:opacity-40 cursor-pointer"
             title={t.back}
           >
             <ArrowLeft className="w-4 h-4" />

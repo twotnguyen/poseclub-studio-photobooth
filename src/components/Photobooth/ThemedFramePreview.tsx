@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FrameTheme } from './types';
 import { getThemesForStyle, getThemeById } from './FrameThemes';
-import { getFrameCaptionBox, captionTextColor, formatCaptionText } from './frameCaption';
+import { getFrameCaptionBox, captionTextColor, formatCaptionText, sampleCaptionRgba } from './frameCaption';
 
 interface ThemedFramePreviewProps {
   theme: FrameTheme;
@@ -34,14 +34,14 @@ export const ThemedFramePreview: React.FC<ThemedFramePreviewProps> = ({
   const captionY = captionBox?.centerY;
   const sampleCaption = useCallback((image: HTMLImageElement) => {
     if (captionX === undefined || captionY === undefined) return;
+    const sampleSize = 21;
     const canvas = document.createElement('canvas');
-    canvas.width = 1;
-    canvas.height = 1;
+    canvas.width = sampleSize;
+    canvas.height = sampleSize;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.drawImage(image, captionX, captionY, 1, 1, 0, 0, 1, 1);
-    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-    setCaptionFill(captionTextColor(r, g, b, a));
+    ctx.drawImage(image, captionX - sampleSize / 2, captionY - sampleSize / 2, sampleSize, sampleSize, 0, 0, sampleSize, sampleSize);
+    setCaptionFill(captionTextColor(...sampleCaptionRgba(ctx.getImageData(0, 0, sampleSize, sampleSize).data)));
   }, [captionX, captionY]);
 
   useEffect(() => {
