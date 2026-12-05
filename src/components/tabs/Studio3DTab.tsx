@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Eye, User } from 'lucide-react';
+import { ArrowLeft, Camera, Eye, User } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Language, TRANSLATIONS } from '../../i18n/translations';
@@ -21,6 +21,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
   const t = TRANSLATIONS[language].threeD;
   const containerRef = useRef<HTMLDivElement>(null);
   const frameViewRef = useRef<(view: ViewName) => void>(() => {});
+  const captureRef = useRef<() => void>(() => {});
   const [view, setView] = useState<ViewName>('first');
   const [webglError, setWebglError] = useState(false);
   const inputRef = useRef({ forward: 0, right: 0 });
@@ -972,6 +973,20 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       lastAvatarPosition.copy(avatar.position);
       renderer.render(scene, camera);
     };
+    captureRef.current = () => {
+      renderer.render(scene, camera);
+      renderer.domElement.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `poseclub-studio-${Date.now()}.png`;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    };
     animate();
 
     return () => {
@@ -985,6 +1000,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       window.removeEventListener('blur', clearInput);
       document.removeEventListener('visibilitychange', clearInput);
       frameViewRef.current = () => {};
+      captureRef.current = () => {};
       controls.dispose();
       scene.traverse((object) => {
         const renderable = object as THREE.Mesh;
@@ -1038,7 +1054,16 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         </div>
         <span className="hidden rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-mono text-white sm:block">{t.moveHint}</span>
       </div>
-      <div className="absolute bottom-0 right-0 flex flex-col items-end gap-2 p-3 sm:inset-x-0 sm:flex-row sm:items-center sm:justify-center sm:p-5">
+      <button
+        type="button"
+        onClick={() => captureRef.current()}
+        aria-label={t.screenshot}
+        title={t.screenshot}
+        className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-black/20 bg-[#FAF8F5]/90 text-black hover:bg-white sm:bottom-5 sm:right-5"
+      >
+        <Camera className="h-4 w-4" />
+      </button>
+      <div className="absolute bottom-0 left-[150px] right-14 flex justify-center pb-3 sm:inset-x-0 sm:items-center sm:p-5">
         <button
           type="button"
           onClick={() => {
@@ -1046,7 +1071,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
             setView(next);
             frameViewRef.current(next);
           }}
-          className="inline-flex items-center min-h-11 gap-1.5 rounded-full border border-black/20 bg-[#FAF8F5]/90 px-3 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
+          className="inline-flex items-center min-h-11 gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-[#FAF8F5]/90 px-2.5 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
         >
           {view === 'first' ? <User className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           <span>{view === 'first' ? t.thirdPerson : t.firstPerson}</span>

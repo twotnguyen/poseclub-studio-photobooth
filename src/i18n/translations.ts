@@ -126,6 +126,7 @@ export const TRANSLATIONS = {
     threeD: {
       badge: 'MÔ HÌNH 3D',
       thirdPerson: 'Góc nhìn thứ ba',
+      screenshot: 'Chụp ảnh studio',
       back: 'Về studio',
       moveUp: 'Tiến',
       moveDown: 'Lùi',
@@ -289,6 +290,7 @@ export const TRANSLATIONS = {
     threeD: {
       badge: '3D MODEL',
       thirdPerson: 'Third-person view',
+      screenshot: 'Save studio screenshot',
       back: 'Back to studio',
       moveUp: 'Forward',
       moveDown: 'Back',
