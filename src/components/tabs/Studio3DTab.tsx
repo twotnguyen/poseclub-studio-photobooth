@@ -466,7 +466,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
 
     // Gold display shelf with small props.
     const shelf = new THREE.Group();
-    shelf.position.set(1.55, 0, -3.5);
+    shelf.position.set(1.55, 0, -3.65);
     room.add(shelf);
     shelf.rotation.y = -Math.PI / 2;
     for (const x of [-0.68, 0.68]) addBox(shelf, 0.045, 2.1, 0.05, gold, x, 1.05, 0);
@@ -512,13 +512,13 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     const diffuserMaterial = mat('#ffffff', { emissive: '#eaf4ff', emissiveIntensity: 1.9, roughness: 0.25, side: THREE.DoubleSide });
 
     // Profile (z = depth, y = height): tall back, forward cabinet, sloped console, set-back mirror, slanted canopy.
-    const boothWidth = 1.75;
+    const boothWidth = 2.625;
     const profile = new THREE.Shape();
     profile.moveTo(-0.44, 0.13);
     profile.lineTo(-0.44, 3.45);
     profile.lineTo(0.36, 3.45);
-    profile.lineTo(0.02, 3.17);
-    profile.lineTo(0.02, 2.01);
+    profile.lineTo(-0.14, 3.17);
+    profile.lineTo(-0.14, 2.01);
     profile.lineTo(0.44, 1.47);
     profile.lineTo(0.44, 0.13);
     profile.closePath();
@@ -531,81 +531,62 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     machine.add(body);
 
     // Mirror chamber: glass set back between the side walls, vertical LED bars, lens oval and bottom bar.
-    addPlane(machine, 1.5, 1.02, mat('#aeb5ba', { metalness: 0.85, roughness: 0.14 }), 0, 2.6, 0.025);
-    for (const x of [-0.58, 0.58]) addBox(machine, 0.05, 0.62, 0.012, ledMaterial, x, 2.68, 0.032);
-    addBox(machine, 0.7, 0.05, 0.012, ledMaterial, 0, 2.2, 0.032);
+    addPlane(machine, 2.25, 1.02, mat('#aeb5ba', { metalness: 0.85, roughness: 0.14 }), 0, 2.6, -0.115);
+    for (const x of [-0.87, 0.87]) addBox(machine, 0.05, 0.62, 0.012, ledMaterial, x, 2.68, -0.108);
+    addBox(machine, 1.05, 0.05, 0.012, ledMaterial, 0, 2.2, -0.108);
     const lensRing = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.12, 0.4, 0.06)), trim);
-    lensRing.position.set(0, 2.84, 0.033);
+    lensRing.position.set(0, 2.84, -0.107);
     machine.add(lensRing);
     const lensGlass = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.085, 0.36, 0.042)), mat('#14161a', { roughness: 0.3 }));
-    lensGlass.position.set(0, 2.84, 0.034);
+    lensGlass.position.set(0, 2.84, -0.106);
     machine.add(lensGlass);
 
     // Bright diffuser on the slanted canopy underside.
-    addPlane(machine, 1.6, 0.42, diffuserMaterial, 0, 3.308, 0.192, 0.882);
+    addPlane(machine, 2.4, 0.55, diffuserMaterial, 0, 3.307, 0.1115, 1.0637);
     const canopyLight = new THREE.PointLight('#e9f5ff', 9, 4.5, 2);
-    canopyLight.position.set(0, 3, 0.3);
+    canopyLight.position.set(0, 3, 0.2);
     machine.add(canopyLight);
 
     // Sloped console: tablet in the middle, a pocket on each side, yellow card reader and two buttons.
     const consolePlate = new THREE.Group();
-    consolePlate.position.set(0, 1.74, 0.23);
-    consolePlate.rotation.x = 0.909;
+    consolePlate.position.set(0, 1.74, 0.15);
+    consolePlate.rotation.x = 0.749;
     machine.add(consolePlate);
-    const tabletTexture = makeTexture((ctx, size) => {
-      ctx.fillStyle = '#f6f5f1';
-      ctx.fillRect(0, 0, size, size);
-      const cell = size / 12;
-      for (let i = 0; i < 12; i += 1) {
-        for (let j = 0; j < 12; j += 1) {
-          if (i < 1 || j < 1 || i > 10 || j > 10) {
-            ctx.fillStyle = (i + j) % 2 === 0 ? '#5c6b80' : '#d9dde4';
-            ctx.fillRect(i * cell, j * cell, cell, cell);
-          }
-        }
-      }
-      ctx.fillStyle = '#4a4d52';
-      ctx.textAlign = 'center';
-      ctx.font = `bold ${Math.round(size * 0.07)}px sans-serif`;
-      ctx.fillText('POSECLUB', size / 2, size * 0.42);
-      ctx.font = `${Math.round(size * 0.035)}px sans-serif`;
-      ctx.fillText('STUDIO · FULLERTON', size / 2, size * 0.52);
-      ctx.fillStyle = '#c9c6c0';
-      ctx.fillRect(size * 0.28, size * 0.62, size * 0.44, size * 0.03);
-      ctx.fillRect(size * 0.34, size * 0.7, size * 0.32, size * 0.02);
-    });
-    addBox(consolePlate, 0.84, 0.03, 0.4, dark, 0, 0.015, 0);
+    const screenTexture = new THREE.TextureLoader().load('/images/photobooth.png');
+    screenTexture.colorSpace = THREE.SRGBColorSpace;
+    textures.push(screenTexture);
+    addBox(consolePlate, 1.2, 0.03, 0.68, dark, 0, 0.015, 0);
     addBox(
-      consolePlate, 0.76, 0.012, 0.32,
-      mat('#ffffff', { map: tabletTexture, emissive: '#ffffff', emissiveMap: tabletTexture, emissiveIntensity: 0.5 }),
+      consolePlate, 1.1, 0.012, 0.62,
+      new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false }),
       0, 0.034, 0
     );
     for (const side of [-1, 1]) {
-      const px = side * 0.58;
-      addBox(consolePlate, 0.3, 0.01, 0.4, trim, px, 0.005, 0);
-      for (const z of [-0.19, 0.19]) addBox(consolePlate, 0.3, 0.06, 0.02, shell, px, 0.03, z);
-      for (const dx of [-0.14, 0.14]) addBox(consolePlate, 0.02, 0.06, 0.4, shell, px + dx, 0.03, 0);
+      const px = side * 0.9;
+      addBox(consolePlate, 0.45, 0.01, 0.58, trim, px, 0.005, 0);
+      for (const z of [-0.28, 0.28]) addBox(consolePlate, 0.45, 0.06, 0.02, shell, px, 0.03, z);
+      for (const dx of [-0.21, 0.21]) addBox(consolePlate, 0.02, 0.06, 0.58, shell, px + dx, 0.03, 0);
     }
-    addBox(consolePlate, 0.11, 0.1, 0.09, mat('#e8c93a', { roughness: 0.5 }), -0.58, 0.07, 0.02);
-    for (const x of [0.52, 0.6]) {
+    addBox(consolePlate, 0.11, 0.1, 0.09, mat('#e8c93a', { roughness: 0.5 }), -0.9, 0.07, 0.02);
+    for (const x of [1.0, 1.1]) {
       const button = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), dark);
-      button.position.set(x, 0.006, -0.3);
+      button.position.set(x, 0.006, -0.34);
       consolePlate.add(button);
     }
 
     // Lower cabinet front: door seam, glowing print slot, card reader and warning label.
-    addBox(machine, 1.4, 0.01, 0.008, trim, 0, 1.3, 0.444);
-    addBox(machine, 1.4, 0.01, 0.008, trim, 0, 0.28, 0.444);
-    for (const x of [-0.7, 0.7]) addBox(machine, 0.01, 1.02, 0.008, trim, x, 0.79, 0.444);
-    addBox(machine, 0.4, 0.17, 0.008, ledMaterial, -0.1, 0.62, 0.444);
-    addBox(machine, 0.3, 0.09, 0.012, dark, -0.1, 0.62, 0.446);
-    addBox(machine, 0.13, 0.17, 0.05, dark, -0.66, 1.28, 0.465);
-    addBox(machine, 0.07, 0.04, 0.006, mat('#2f6fd6', { emissive: '#2f6fd6', emissiveIntensity: 0.6 }), -0.66, 1.32, 0.492);
-    addBox(machine, 0.15, 0.1, 0.006, mat('#d33a2c'), -0.28, 1.24, 0.443);
+    addBox(machine, 2.1, 0.01, 0.008, trim, 0, 1.3, 0.444);
+    addBox(machine, 2.1, 0.01, 0.008, trim, 0, 0.28, 0.444);
+    for (const x of [-1.05, 1.05]) addBox(machine, 0.01, 1.02, 0.008, trim, x, 0.79, 0.444);
+    addBox(machine, 0.6, 0.17, 0.008, ledMaterial, -0.15, 0.62, 0.444);
+    addBox(machine, 0.45, 0.09, 0.012, dark, -0.15, 0.62, 0.446);
+    addBox(machine, 0.13, 0.17, 0.05, dark, -0.99, 1.28, 0.465);
+    addBox(machine, 0.07, 0.04, 0.006, mat('#2f6fd6', { emissive: '#2f6fd6', emissiveIntensity: 0.6 }), -0.99, 1.32, 0.492);
+    addBox(machine, 0.15, 0.1, 0.006, mat('#d33a2c'), -0.42, 1.24, 0.443);
     const printerLight = new THREE.PointLight('#dcefff', 2.5, 2.5, 2);
-    printerLight.position.set(-0.1, 0.62, 0.9);
+    printerLight.position.set(-0.15, 0.62, 0.9);
     machine.add(printerLight);
-    for (const x of [-0.72, 0.72]) {
+    for (const x of [-1.08, 1.08]) {
       for (const z of [-0.3, 0.3]) {
         const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.12, 12), dark);
         caster.position.set(x, 0.06, z);
@@ -699,7 +680,8 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         avatar.position.addScaledVector(direction, delta * 1.8);
         avatar.position.x = Math.max(-5.2, Math.min(1.2, avatar.position.x));
         avatar.position.z = Math.max(-4.3, Math.min(6.2, avatar.position.z));
-        for (const [cx, cz, radius] of [[1.49, -1.5, 1.05], [-5, -3.6, 0.85]]) {
+        if (avatar.position.z > -3.11 && avatar.position.z < 0.11) avatar.position.x = Math.min(avatar.position.x, 0.75);
+        for (const [cx, cz, radius] of [[-5, -3.6, 0.85]]) {
           const dx = avatar.position.x - cx;
           const dz = avatar.position.z - cz;
           const distance = Math.hypot(dx, dz);
