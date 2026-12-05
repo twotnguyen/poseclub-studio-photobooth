@@ -226,38 +226,82 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     avatar.rotation.y = 1.1;
     avatar.scale.setScalar(AVATAR_SCALE);
     room.add(avatar);
-    const skin = mat('#e8bb9a', { roughness: 0.8 });
-    const outfit = mat('#242226', { roughness: 0.9 });
-    const hair = mat('#2b211d', { roughness: 0.9 });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), skin);
-    head.position.y = 1.55;
-    head.castShadow = true;
-    avatar.add(head);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hair);
-    cap.position.y = 1.56;
-    avatar.add(cap);
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.5, 14), outfit);
-    torso.position.y = 1.16;
-    torso.castShadow = true;
-    avatar.add(torso);
+    const skin = mat('#f0c4a4', { roughness: 0.75 });
+    const outfit = mat('#2a2729', { roughness: 0.85 });
+    const hair = mat('#2a1d1a', { roughness: 0.55 });
+    const cream = mat('#f6efe4', { roughness: 0.8 });
+    const skirtPink = mat('#e8799c', { roughness: 0.8 });
+    const bowPink = mat('#ff5f9a', { roughness: 0.5 });
+    const goldTrim = mat('#d9b45c', { roughness: 0.3, metalness: 0.7 });
+    const eyeDark = mat('#1d1514', { roughness: 0.3 });
+    const part = (
+      geometry: THREE.BufferGeometry,
+      material: THREE.Material,
+      x: number,
+      y: number,
+      z: number,
+      parent: THREE.Object3D = avatar,
+      scale?: [number, number, number]
+    ): THREE.Mesh => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      if (scale) mesh.scale.set(...scale);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const ball = (radius: number): THREE.SphereGeometry => new THREE.SphereGeometry(radius, 20, 14);
+    // Head, face and ears.
+    part(ball(0.14), skin, 0, 1.55, 0, avatar, [0.97, 1.07, 1]);
+    for (const side of [-1, 1]) {
+      part(ball(0.019), eyeDark, side * 0.052, 1.552, 0.123, avatar, [1, 1.35, 0.6]);
+      part(ball(0.006), white, side * 0.045, 1.563, 0.133);
+      part(new THREE.BoxGeometry(0.04, 0.007, 0.006), hair, side * 0.052, 1.593, 0.126).rotation.z = side * -0.12;
+      part(ball(0.021), mat('#ff8fa8', { roughness: 1, transparent: true, opacity: 0.55 }), side * 0.08, 1.512, 0.1, avatar, [1, 0.7, 0.3]);
+      part(ball(0.02), skin, side * 0.136, 1.545, 0, avatar, [0.5, 1, 0.9]);
+    }
+    part(ball(0.011), mat('#e6a98b', { roughness: 0.8 }), 0, 1.527, 0.138);
+    const smile = part(new THREE.TorusGeometry(0.02, 0.0035, 6, 14, Math.PI), mat('#c4505e', { roughness: 0.5 }), 0, 1.508, 0.133);
+    smile.rotation.z = Math.PI;
+    // Hair: crown, fringe, long back and side locks, pink bow.
+    part(new THREE.SphereGeometry(0.152, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.43), hair, 0, 1.553, -0.003, avatar, [0.97, 1.07, 1]);
+    part(new THREE.SphereGeometry(0.153, 24, 10, Math.PI * 0.5 - 1.05, 2.1, Math.PI * 0.36, Math.PI * 0.1), hair, 0, 1.553, 0.002, avatar, [0.97, 1.07, 1]);
+    part(ball(0.15), hair, 0, 1.42, -0.055, avatar, [1, 1.6, 0.82]);
+    for (const side of [-1, 1]) part(ball(0.04), hair, side * 0.128, 1.44, 0.025, avatar, [0.8, 3.4, 1.4]);
+    const bow = new THREE.Group();
+    bow.position.set(0.085, 1.665, 0.03);
+    bow.rotation.z = -0.5;
+    avatar.add(bow);
+    part(ball(0.022), bowPink, 0, 0, 0, bow);
+    for (const wing of [-1, 1]) part(ball(0.03), bowPink, wing * 0.035, 0, 0, bow, [1.2, 0.8, 0.5]);
+    // Neck, white collar, blazer, bow tie and buttons.
+    part(new THREE.CylinderGeometry(0.04, 0.045, 0.09, 12), skin, 0, 1.4, 0);
+    part(new THREE.CylinderGeometry(0.07, 0.09, 0.05, 16), cream, 0, 1.385, 0.005);
+    part(new THREE.CylinderGeometry(0.135, 0.152, 0.46, 20), outfit, 0, 1.14, 0);
+    part(new THREE.CylinderGeometry(0.157, 0.157, 0.02, 20), goldTrim, 0, 0.915, 0);
+    for (const wing of [-1, 1]) part(new THREE.ConeGeometry(0.035, 0.06, 10), bowPink, wing * 0.034, 1.34, 0.145, avatar, [1, 1, 0.6]).rotation.z = wing * -Math.PI / 2;
+    part(ball(0.016), bowPink, 0, 1.34, 0.15);
+    for (const y of [1.22, 1.12, 1.02]) part(ball(0.011), goldTrim, 0, y, 0.147);
+    // Pleated pink skirt.
+    part(new THREE.CylinderGeometry(0.155, 0.215, 0.22, 24, 1, true), skirtPink, 0, 0.82, 0);
+    part(new THREE.CylinderGeometry(0.155, 0.155, 0.02, 24), skirtPink, 0, 0.93, 0);
     const limbs: { arm: THREE.Group; leg: THREE.Group }[] = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
-      arm.position.set(side * 0.2, 1.36, 0);
-      const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.44, 10), outfit);
-      armMesh.position.y = -0.22;
-      armMesh.castShadow = true;
-      arm.add(armMesh);
+      arm.position.set(side * 0.2, 1.34, 0);
+      part(ball(0.056), outfit, 0, 0, 0, arm);
+      part(new THREE.CylinderGeometry(0.05, 0.042, 0.34, 12), outfit, 0, -0.18, 0, arm);
+      part(new THREE.CylinderGeometry(0.044, 0.044, 0.025, 12), cream, 0, -0.355, 0, arm);
+      part(ball(0.04), skin, 0, -0.4, 0, arm);
       avatar.add(arm);
       const leg = new THREE.Group();
       leg.position.set(side * 0.085, 0.88, 0);
-      const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.72, 10), outfit);
-      legMesh.position.y = -0.36;
-      legMesh.castShadow = true;
-      leg.add(legMesh);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.2), mat('#f3efe9'));
-      shoe.position.set(0, -0.71, 0.04);
-      leg.add(shoe);
+      part(new THREE.CylinderGeometry(0.055, 0.05, 0.32, 12), skin, 0, -0.16, 0, leg);
+      part(new THREE.CylinderGeometry(0.05, 0.04, 0.48, 12), cream, 0, -0.56, 0, leg);
+      part(new THREE.CylinderGeometry(0.052, 0.052, 0.025, 12), skirtPink, 0, -0.33, 0, leg);
+      part(new THREE.BoxGeometry(0.1, 0.07, 0.17), white, 0, -0.835, 0.04, leg);
+      part(ball(0.05), white, 0, -0.835, 0.115, leg, [1, 0.75, 1]);
+      part(new THREE.BoxGeometry(0.11, 0.022, 0.25), mat('#d8d2c8'), 0, -0.869, 0.055, leg);
       avatar.add(leg);
       limbs.push({ arm, leg });
     }
