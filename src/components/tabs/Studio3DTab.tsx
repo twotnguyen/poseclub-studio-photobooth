@@ -534,32 +534,101 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     }
     for (let i = 0; i < 6; i += 1) addBox(shelf, 0.01, 0.01, 0.06, shelfGold, -0.25 + i * 0.1, 1.55, 0.25);
     const surface = (tier: number) => boardYs[tier] + 0.0175;
-    // Fluffy headbands on tiers 2 and 4.
-    for (const tier of [2, 4]) {
-      for (const [x, color, sx] of [[-0.22, '#a7d12c', 1], [-0.07, '#e8408f', 1.1], [0.08, '#f5f1ea', 1.2], [0.23, '#8fa1b3', 0.8]] as const) {
-        const fluffy = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), mat(color, { roughness: 1 }));
-        fluffy.scale.set(sx, 1.15, 0.7);
-        fluffy.position.set(x, surface(tier) + 0.092, 0);
-        shelf.add(fluffy);
+    // Tier 2: C-shaped headbands standing with ears, cat ears and a bow.
+    for (const [x, z, color, deco] of [[-0.19, 0.1, '#f4a9b8', 'ears'], [0, -0.1, '#202024', 'cat'], [0.19, 0.1, '#f2e6d8', 'bow']] as const) {
+      const headband = new THREE.Group();
+      headband.position.set(x, surface(2) + 0.063, z);
+      headband.scale.setScalar(0.8);
+      headband.rotation.x = -0.12;
+      shelf.add(headband);
+      const band = new THREE.Mesh(ringGeometry, mat(color, { roughness: 0.9 }));
+      band.scale.setScalar(0.9);
+      headband.add(band);
+      for (const side of [-1, 1]) {
+        if (deco === 'ears') {
+          const ear = new THREE.Mesh(earGeometry, mat(color, { roughness: 0.9 }));
+          ear.position.set(side * 0.07, 0.135, 0);
+          headband.add(ear);
+        } else if (deco === 'cat') {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.07, 3), mat(color, { roughness: 0.7 }));
+          ear.position.set(side * 0.07, 0.15, 0);
+          ear.rotation.z = -side * 0.3;
+          headband.add(ear);
+        } else {
+          const wing = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.06, 8), mat('#e8608f', { roughness: 0.8 }));
+          wing.position.set(side * 0.04, 0.14, 0.01);
+          wing.rotation.z = side * Math.PI / 2;
+          headband.add(wing);
+        }
+      }
+      if (deco === 'bow') {
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), mat('#e8608f', { roughness: 0.8 }));
+        knot.position.set(0, 0.14, 0.01);
+        headband.add(knot);
       }
     }
-    // Glasses lying on tiers 1 and 3.
+    // Tier 1: sunglasses lying flat, round frames plus heart shades.
     const lensGeometry = new THREE.TorusGeometry(0.035, 0.006, 6, 16);
-    const glassesColors = ['#202024', '#202024', '#ffffff', '#f4a9b8', '#202024'];
-    for (const tier of [1, 3]) {
-      for (let i = 0; i < 5; i += 1) {
-        const pair = new THREE.Group();
-        pair.position.set(-0.2 + (i % 3) * 0.2, surface(tier) + 0.006, -0.12 + Math.floor(i / 3) * 0.2);
-        pair.rotation.set(-Math.PI / 2, 0, (i - 2) * 0.2);
-        shelf.add(pair);
-        const frameMaterial = mat(glassesColors[i], { roughness: 0.4 });
-        for (const side of [-1, 1]) {
-          const lens = new THREE.Mesh(lensGeometry, frameMaterial);
-          lens.position.x = side * 0.045;
-          pair.add(lens);
-        }
-        addBox(pair, 0.025, 0.008, 0.008, frameMaterial, 0, 0.01, 0);
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, 0.02);
+    heartShape.bezierCurveTo(0, 0.04, -0.03, 0.05, -0.04, 0.03);
+    heartShape.bezierCurveTo(-0.05, 0, -0.02, -0.02, 0, -0.04);
+    heartShape.bezierCurveTo(0.02, -0.02, 0.05, 0, 0.04, 0.03);
+    heartShape.bezierCurveTo(0.03, 0.05, 0, 0.04, 0, 0.02);
+    const heartGeometry = new THREE.ExtrudeGeometry(heartShape, { depth: 0.006, bevelEnabled: false });
+    const glassesColors = ['#202024', '#e8608f', '#ffffff', '#202024', '#f4a9b8'];
+    for (let i = 0; i < 5; i += 1) {
+      const pair = new THREE.Group();
+      pair.position.set(-0.2 + (i % 3) * 0.2, surface(1) + 0.006, -0.12 + Math.floor(i / 3) * 0.2);
+      pair.rotation.set(-Math.PI / 2, 0, (i - 2) * 0.2);
+      shelf.add(pair);
+      const frameMaterial = mat(glassesColors[i], { roughness: 0.4 });
+      for (const side of [-1, 1]) {
+        const lens = new THREE.Mesh(i % 2 === 1 ? heartGeometry : lensGeometry, frameMaterial);
+        lens.position.x = side * 0.045;
+        pair.add(lens);
       }
+      addBox(pair, 0.025, 0.008, 0.008, frameMaterial, 0, 0.01, 0);
+    }
+    // Tier 3: party cone hats, a beret and a straw hat.
+    for (const [x, z, color] of [[-0.22, -0.1, '#f4a9b8'], [-0.1, 0.15, '#f7d96b'], [0.02, -0.18, '#b9e3d6']] as const) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 16), mat(color, { roughness: 0.6 }));
+      cone.position.set(x, surface(3) + 0.08, z);
+      shelf.add(cone);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), mat('#ffffff'));
+      pom.position.set(x, surface(3) + 0.165, z);
+      shelf.add(pom);
+    }
+    const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 20), mat('#202024', { roughness: 0.9 }));
+    beret.position.set(0.2, surface(3) + 0.015, 0.12);
+    shelf.add(beret);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.01, 24), mat('#d9b26f', { roughness: 0.9 }));
+    brim.position.set(0.17, surface(3) + 0.005, -0.18);
+    shelf.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 20), mat('#d9b26f', { roughness: 0.9 }));
+    crown.position.set(0.17, surface(3) + 0.05, -0.18);
+    shelf.add(crown);
+    // Tier 4: two plush toys and a pink feather boa.
+    for (const [x, body, hasLongEars] of [[-0.18, '#a9764a', false], [0.12, '#f5f1ea', true]] as const) {
+      const fur = mat(body, { roughness: 1 });
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 12), fur);
+      torso.position.set(x, surface(4) + 0.07, -0.1);
+      shelf.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 12), fur);
+      head.position.set(x, surface(4) + 0.17, -0.1);
+      shelf.add(head);
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(hasLongEars ? 0.02 : 0.022, 10, 8), fur);
+        ear.position.set(x + side * 0.035, surface(4) + (hasLongEars ? 0.26 : 0.21), -0.1);
+        if (hasLongEars) ear.scale.y = 2.6;
+        shelf.add(ear);
+      }
+    }
+    for (let k = 0; k < 3; k += 1) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 8, 20), mat('#e8408f', { roughness: 1 }));
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(0, surface(4) + 0.03 + k * 0.05, 0.2);
+      shelf.add(coil);
     }
     // Hair flowers on the bottom board.
     for (const [x, z, color] of [
