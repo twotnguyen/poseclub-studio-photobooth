@@ -14,9 +14,9 @@ type ViewName = PresetView | 'first';
 
 const VIEWS: Record<PresetView, { position: [number, number, number]; target: [number, number, number] }> = {
   overview: { position: [-2.5, 2.8, 9.8], target: [-0.5, 1.7, -1.2] },
-  machine: { position: [-1.4, 2.7, 0.6], target: [1.49, 1.9, -1.5] },
+  machine: { position: [-2.1, 2.9, 1.3], target: [1.49, 2.05, -1.5] },
 };
-const AVATAR_SCALE = (3.45 * 0.8) / 1.705; // 80% of the booth canopy height
+const AVATAR_SCALE = (3.7 * 0.8) / 1.705; // 80% of the booth canopy height
 const FIRST_PERSON_EYE_HEIGHT = 1.48 * AVATAR_SCALE;
 
 export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
@@ -226,13 +226,13 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
 
     const floor = addBox(room, 8, 0.08, 16, mat('#ffffff', { map: tileTexture, roughness: 0.55 }), -2, -0.04, 1);
     floor.castShadow = false;
-    const backWall = addBox(room, 8, 4.2, 0.12, pink, -2, 2.1, -5);
+    const backWall = addBox(room, 8, 5.4, 0.12, pink, -2, 2.7, -5);
     backWall.castShadow = false;
-    const leftWall = addBox(room, 0.12, 4.2, 16, pink, -6, 2.1, 1);
+    const leftWall = addBox(room, 0.12, 5.4, 16, pink, -6, 2.7, 1);
     leftWall.castShadow = false;
-    const rightWall = addBox(room, 0.12, 4.2, 16, pink, 2, 2.1, 1);
+    const rightWall = addBox(room, 0.12, 5.4, 16, pink, 2, 2.7, 1);
     rightWall.castShadow = false;
-    addBox(room, 8, 0.1, 16, mat('#e8a45d', { emissive: '#e8a45d', emissiveIntensity: 0.75, roughness: 1 }), -2, 4.22, 1).castShadow = false;
+    addBox(room, 8, 0.1, 16, mat('#e8a45d', { emissive: '#e8a45d', emissiveIntensity: 0.75, roughness: 1 }), -2, 5.42, 1).castShadow = false;
     addBox(room, 8, 0.18, 0.14, white, -2, 0.09, -4.93);
     addBox(room, 0.14, 0.18, 16, white, -5.93, 0.09, 1);
     addBox(room, 0.14, 0.18, 16, white, 1.93, 0.09, 1);
@@ -298,7 +298,8 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       }
     });
     const mirror = new THREE.Group();
-    mirror.position.set(-2.3, 2.3, -4.88);
+    mirror.position.set(-2.3, 3.22, -4.88);
+    mirror.scale.setScalar(1.25); // top third rises above the booth (3.7)
     room.add(mirror);
     addBox(mirror, 3.5, 0.14, 0.12, gold, 0, 1.02, 0);
     addBox(mirror, 3.5, 0.14, 0.12, gold, 0, -1.02, 0);
@@ -309,7 +310,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     addPlane(mirror, 0.5, 0.62, mat('#f3e7e2'), -0.45, -0.35, 0.072);
 
     // Sheer mint curtain along the left wall.
-    const curtainGeometry = new THREE.PlaneGeometry(5.4, 3.9, 32, 8);
+    const curtainGeometry = new THREE.PlaneGeometry(5.4, 5.1, 32, 8);
     const curtainPositions = curtainGeometry.attributes.position;
     for (let i = 0; i < curtainPositions.count; i += 1) {
       const x = curtainPositions.getX(i);
@@ -321,13 +322,13 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       curtainGeometry,
       mat('#b5e0dc', { emissive: '#7fc7c0', emissiveIntensity: 0.25, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })
     );
-    curtain.position.set(-5.82, 2.1, 0.4);
+    curtain.position.set(-5.82, 2.7, 0.4);
     curtain.rotation.y = Math.PI / 2;
     room.add(curtain);
     const sparklePositions = new Float32Array(90 * 3);
     for (let i = 0; i < 90; i += 1) {
       sparklePositions[i * 3] = (Math.random() - 0.5) * 5.2;
-      sparklePositions[i * 3 + 1] = (Math.random() - 0.5) * 3.7;
+      sparklePositions[i * 3 + 1] = (Math.random() - 0.5) * 4.9;
       sparklePositions[i * 3 + 2] = 0.16;
     }
     const sparkleGeometry = new THREE.BufferGeometry();
@@ -335,13 +336,13 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     curtain.add(new THREE.Points(sparkleGeometry, new THREE.PointsMaterial({
       color: '#ffffff', size: 0.035, transparent: true, opacity: 0.85, depthWrite: false,
     })));
-    addBox(room, 0.06, 0.06, 5.6, gold, -5.86, 4.1, 0.4);
+    addBox(room, 0.06, 0.06, 5.6, gold, -5.86, 5.3, 0.4);
 
     // Brass chandelier with glowing bulbs.
     const chandelier = new THREE.Group();
-    chandelier.position.set(-2.7, 0, -2);
+    chandelier.position.set(-2.7, 0.8, -2);
     room.add(chandelier);
-    addBox(chandelier, 0.04, 1.1, 0.04, gold, 0, 3.67, 0);
+    addBox(chandelier, 0.04, 1.5, 0.04, gold, 0, 3.87, 0);
     addBox(chandelier, 1.9, 0.035, 0.035, gold, 0, 3.16, 0);
     const armB = addBox(chandelier, 1.4, 0.035, 0.035, gold, 0, 3.16, 0);
     armB.rotation.y = Math.PI / 2;
@@ -352,7 +353,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       chandelier.add(bulb);
     }
     const chandelierLight = new THREE.PointLight('#ffd5a0', 22, 9, 2);
-    chandelierLight.position.set(-2.7, 3.05, -2);
+    chandelierLight.position.set(-2.7, 3.85, -2);
     scene.add(chandelierLight);
 
     // Round velvet stool with a desk phone.
@@ -515,9 +516,9 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     const boothWidth = 2.625;
     const profile = new THREE.Shape();
     profile.moveTo(-0.44, 0.13);
-    profile.lineTo(-0.44, 3.45);
-    profile.lineTo(0.36, 3.45);
-    profile.lineTo(-0.14, 3.17);
+    profile.lineTo(-0.44, 3.7);
+    profile.lineTo(0.36, 3.7);
+    profile.lineTo(-0.14, 3.42);
     profile.lineTo(-0.14, 2.01);
     profile.lineTo(0.44, 1.47);
     profile.lineTo(0.44, 0.13);
@@ -531,20 +532,20 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     machine.add(body);
 
     // Mirror chamber: glass set back between the side walls, vertical LED bars, lens oval and bottom bar.
-    addPlane(machine, 2.25, 1.02, mat('#aeb5ba', { metalness: 0.85, roughness: 0.14 }), 0, 2.6, -0.115);
-    for (const x of [-0.87, 0.87]) addBox(machine, 0.05, 0.62, 0.012, ledMaterial, x, 2.68, -0.108);
+    addPlane(machine, 2.25, 1.27, mat('#aeb5ba', { metalness: 0.85, roughness: 0.14 }), 0, 2.725, -0.115);
+    for (const x of [-0.87, 0.87]) addBox(machine, 0.05, 0.78, 0.012, ledMaterial, x, 2.76, -0.108);
     addBox(machine, 1.05, 0.05, 0.012, ledMaterial, 0, 2.2, -0.108);
     const lensRing = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.12, 0.4, 0.06)), trim);
-    lensRing.position.set(0, 2.84, -0.107);
+    lensRing.position.set(0, 3.0, -0.107);
     machine.add(lensRing);
     const lensGlass = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.085, 0.36, 0.042)), mat('#14161a', { roughness: 0.3 }));
-    lensGlass.position.set(0, 2.84, -0.106);
+    lensGlass.position.set(0, 3.0, -0.106);
     machine.add(lensGlass);
 
     // Bright diffuser on the slanted canopy underside.
-    addPlane(machine, 2.4, 0.55, diffuserMaterial, 0, 3.307, 0.1115, 1.0637);
+    addPlane(machine, 2.4, 0.55, diffuserMaterial, 0, 3.557, 0.1115, 1.0637);
     const canopyLight = new THREE.PointLight('#e9f5ff', 9, 4.5, 2);
-    canopyLight.position.set(0, 3, 0.2);
+    canopyLight.position.set(0, 3.25, 0.2);
     machine.add(canopyLight);
 
     // Sloped console: tablet in the middle, a pocket on each side, yellow card reader and two buttons.
