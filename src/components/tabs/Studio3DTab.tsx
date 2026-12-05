@@ -309,6 +309,56 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     addPlane(mirror, 0.42, 0.55, mat('#fff8f0'), -1.0, -0.42, 0.07);
     addPlane(mirror, 0.5, 0.62, mat('#f3e7e2'), -0.45, -0.35, 0.072);
 
+    // Narrow white shelf under the mirror holding standing fluffy spa headbands (full rings with ears / frog eyes / balls).
+    addBox(room, 4.4, 0.04, 0.2, white, -2.3, 1.45, -4.84);
+    const headbandColors = ['#f4a9b8', '#e8608f', '#9bb85a', '#c4e04a', '#f2e6d8', '#b9a3d6', '#e9c9a8', '#a9a9ad'];
+    // C-shaped flat band: an annular sector open at the bottom, ends resting on the shelf.
+    const bandShape = new THREE.Shape();
+    bandShape.absarc(0, 0, 0.15, -0.2 * Math.PI, 1.2 * Math.PI, false);
+    bandShape.absarc(0, 0, 0.12, 1.2 * Math.PI, -0.2 * Math.PI, true);
+    const ringGeometry = new THREE.ExtrudeGeometry(bandShape, { depth: 0.06, bevelEnabled: false, curveSegments: 32 });
+    ringGeometry.translate(0, 0, -0.03);
+    const earGeometry = new THREE.SphereGeometry(0.05, 12, 10);
+    const eyeGeometry = new THREE.SphereGeometry(0.045, 12, 10);
+    const pupilGeometry = new THREE.SphereGeometry(0.02, 8, 8);
+    const whiteFluff = mat('#ffffff', { roughness: 0.9 });
+    const blackFluff = mat('#202024', { roughness: 0.6 });
+    for (let i = 0; i < 14; i += 1) {
+      const color = headbandColors[i % headbandColors.length];
+      const fluff = mat(color, { roughness: 0.95 });
+      const headband = new THREE.Group();
+      headband.position.set(-4.3 + i * 0.31, 1.558, -4.82);
+      headband.rotation.set(-0.12, ((i * 37) % 7 - 3) * 0.06, 0);
+      room.add(headband);
+      const ring = new THREE.Mesh(ringGeometry, fluff);
+      ring.receiveShadow = true;
+      ring.castShadow = true;
+      headband.add(ring);
+      const decoration = i % 4;
+      if (decoration === 1) {
+        for (const side of [-1, 1]) {
+          const ear = new THREE.Mesh(earGeometry, fluff);
+          ear.position.set(side * 0.075, 0.15, 0);
+          headband.add(ear);
+        }
+      } else if (decoration === 2) {
+        for (const side of [-1, 1]) {
+          const eye = new THREE.Mesh(eyeGeometry, whiteFluff);
+          eye.position.set(side * 0.06, 0.17, 0.01);
+          headband.add(eye);
+          const pupil = new THREE.Mesh(pupilGeometry, blackFluff);
+          pupil.position.set(side * 0.06, 0.17, 0.05);
+          headband.add(pupil);
+        }
+      } else if (decoration === 3) {
+        for (const [x, y, c] of [[-0.05, 0.16, '#f7d96b'], [0.05, 0.17, '#f28a3c']] as const) {
+          const ball = new THREE.Mesh(eyeGeometry, mat(c, { roughness: 0.8 }));
+          ball.position.set(x, y, 0.01);
+          headband.add(ball);
+        }
+      }
+    }
+
     // Sheer mint curtain along the left wall.
     const curtainGeometry = new THREE.PlaneGeometry(5.4, 5.1, 32, 8);
     const curtainPositions = curtainGeometry.attributes.position;
