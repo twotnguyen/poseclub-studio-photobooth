@@ -1063,7 +1063,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       >
         <Camera className="h-4 w-4" />
       </button>
-      <div className="absolute bottom-0 left-[150px] right-14 flex justify-center pb-3 sm:inset-x-0 sm:items-center sm:p-5">
+      <div className="pointer-events-none absolute bottom-0 left-[150px] right-14 flex justify-center pb-3 sm:inset-x-0 sm:items-center sm:p-5">
         <button
           type="button"
           onClick={() => {
@@ -1071,7 +1071,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
             setView(next);
             frameViewRef.current(next);
           }}
-          className="inline-flex items-center min-h-11 gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-[#FAF8F5]/90 px-2.5 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
+          className="pointer-events-auto inline-flex items-center min-h-11 gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-[#FAF8F5]/90 px-2.5 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
         >
           {view === 'first' ? <User className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           <span>{view === 'first' ? t.thirdPerson : t.firstPerson}</span>
