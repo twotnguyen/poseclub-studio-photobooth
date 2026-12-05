@@ -515,20 +515,60 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       }
     }
 
-    // Gold display shelf with small props.
+    // Tall gold metal shelving unit with marble boards: fluffy headbands, glasses and hair flowers.
     const shelf = new THREE.Group();
     shelf.position.set(1.55, 0, -3.65);
     room.add(shelf);
     shelf.rotation.y = -Math.PI / 2;
-    for (const x of [-0.68, 0.68]) addBox(shelf, 0.045, 2.1, 0.05, gold, x, 1.05, 0);
-    for (const y of [0.35, 1.0, 1.65]) addBox(shelf, 1.42, 0.045, 0.52, gold, 0, y, 0);
-    for (const [x, y, color] of [
-      [-0.4, 0.48, '#f3b6c9'], [0.15, 0.5, '#f8df94'], [0.5, 0.5, '#bfe4df'],
-      [-0.35, 1.14, '#ffffff'], [0.3, 1.15, '#f0a9c0'], [-0.1, 1.78, '#f8d98a'],
+    const marble = mat('#f2eeea', { roughness: 0.35 });
+    const shelfGold = mat('#e0b94a', { metalness: 0.35, roughness: 0.4, emissive: '#7a5a10', emissiveIntensity: 0.35 });
+    // 0.7 x 0.7 square boards, 0.7 apart, top at the booth height (3.7).
+    const boardYs = [0.2, 0.9, 1.6, 2.3, 3.0, 3.68];
+    for (const x of [-0.33, 0.33]) {
+      for (const z of [-0.33, 0.33]) addBox(shelf, 0.04, 3.7, 0.04, shelfGold, x, 1.85, z);
+    }
+    for (const y of boardYs) addBox(shelf, 0.7, 0.035, 0.7, marble, 0, y, 0);
+    for (const y of boardYs.slice(0, 5)) {
+      for (const x of [-0.33, 0.33]) addBox(shelf, 0.02, 0.02, 0.66, shelfGold, x, y + 0.35, 0);
+      addBox(shelf, 0.66, 0.02, 0.02, shelfGold, 0, y + 0.35, -0.33);
+    }
+    for (let i = 0; i < 6; i += 1) addBox(shelf, 0.01, 0.01, 0.06, shelfGold, -0.25 + i * 0.1, 1.55, 0.25);
+    const surface = (tier: number) => boardYs[tier] + 0.0175;
+    // Fluffy headbands on tiers 2 and 4.
+    for (const tier of [2, 4]) {
+      for (const [x, color, sx] of [[-0.22, '#a7d12c', 1], [-0.07, '#e8408f', 1.1], [0.08, '#f5f1ea', 1.2], [0.23, '#8fa1b3', 0.8]] as const) {
+        const fluffy = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), mat(color, { roughness: 1 }));
+        fluffy.scale.set(sx, 1.15, 0.7);
+        fluffy.position.set(x, surface(tier) + 0.092, 0);
+        shelf.add(fluffy);
+      }
+    }
+    // Glasses lying on tiers 1 and 3.
+    const lensGeometry = new THREE.TorusGeometry(0.035, 0.006, 6, 16);
+    const glassesColors = ['#202024', '#202024', '#ffffff', '#f4a9b8', '#202024'];
+    for (const tier of [1, 3]) {
+      for (let i = 0; i < 5; i += 1) {
+        const pair = new THREE.Group();
+        pair.position.set(-0.2 + (i % 3) * 0.2, surface(tier) + 0.006, -0.12 + Math.floor(i / 3) * 0.2);
+        pair.rotation.set(-Math.PI / 2, 0, (i - 2) * 0.2);
+        shelf.add(pair);
+        const frameMaterial = mat(glassesColors[i], { roughness: 0.4 });
+        for (const side of [-1, 1]) {
+          const lens = new THREE.Mesh(lensGeometry, frameMaterial);
+          lens.position.x = side * 0.045;
+          pair.add(lens);
+        }
+        addBox(pair, 0.025, 0.008, 0.008, frameMaterial, 0, 0.01, 0);
+      }
+    }
+    // Hair flowers on the bottom board.
+    for (const [x, z, color] of [
+      [-0.24, 0.05, '#f3b6c9'], [-0.12, -0.12, '#f28a3c'], [0, 0.1, '#e8608f'], [0.12, -0.08, '#b9d4ee'], [0.24, 0.1, '#c0273b'], [-0.04, -0.2, '#f8df94'],
     ] as const) {
-      const prop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), mat(color));
-      prop.position.set(x, y, 0);
-      shelf.add(prop);
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(color, { roughness: 0.9 }));
+      flower.scale.y = 0.45;
+      flower.position.set(x, surface(0) + 0.02, z);
+      shelf.add(flower);
     }
 
     // Corkboard of printed strips on the right wall.
