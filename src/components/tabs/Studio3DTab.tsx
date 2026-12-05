@@ -84,12 +84,15 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     controls.dampingFactor = 0.06;
     let firstPerson = false;
     let lookYaw = 0;
+    let lookPitch = 0;
     let dragging = false;
     let lastPointerX = 0;
+    let lastPointerY = 0;
     const frameView = (view: ViewName): void => {
       if (view === 'first') {
         firstPerson = true;
         lookYaw = avatar.rotation.y;
+        lookPitch = 0;
         dragging = false;
         controls.enabled = false;
         return;
@@ -113,12 +116,15 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       if (!firstPerson) return;
       dragging = true;
       lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
       renderer.domElement.setPointerCapture(event.pointerId);
     };
     const onPointerMove = (event: PointerEvent): void => {
       if (!dragging || !firstPerson) return;
       lookYaw -= (event.clientX - lastPointerX) * 0.004;
+      lookPitch = Math.max(-1.45, Math.min(1.45, lookPitch - (event.clientY - lastPointerY) * 0.004));
       lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
     };
     const onPointerUp = (): void => { dragging = false; };
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -611,10 +617,13 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       const followDelta = new THREE.Vector3(avatar.position.x - lastAvatarPosition.x, 0, avatar.position.z - lastAvatarPosition.z);
       if (firstPerson) {
         avatar.rotation.y = lookYaw;
-        const facing = new THREE.Vector3(Math.sin(lookYaw), 0, Math.cos(lookYaw));
+        const facing = new THREE.Vector3(
+          Math.sin(lookYaw) * Math.cos(lookPitch),
+          Math.sin(lookPitch),
+          Math.cos(lookYaw) * Math.cos(lookPitch)
+        );
         camera.position.set(avatar.position.x, avatar.position.y + FIRST_PERSON_EYE_HEIGHT, avatar.position.z).addScaledVector(facing, 0.05);
         const lookAt = camera.position.clone().addScaledVector(facing, 3);
-        lookAt.y = camera.position.y - 0.05;
         camera.lookAt(lookAt);
       } else {
         if (orbitKeys.size > 0) {
