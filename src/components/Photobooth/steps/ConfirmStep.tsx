@@ -19,10 +19,10 @@ export const ConfirmStep: React.FC = () => {
   const thumbAspect = slot ? `${slot.w} / ${slot.h}` : '4 / 3';
   const slots = currentTheme.slots ?? [];
   const columnCount = Math.min(Math.max(new Set(slots.map((s) => Math.round(s.x / 10))).size, 1), 4);
-  const isLandscapeFrame = slot ? slot.w > slot.h : false;
+  const isLandscapeFrame = (currentTheme.imageWidth ?? 1240) > (currentTheme.imageHeight ?? 1844);
   const frameSizeClass = isLandscapeFrame
-    ? 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(46vw,520px)] xl:w-[min(64vw,670px)]'
-    : 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(260px,36vh)] xl:w-[min(310px,42vh)]';
+    ? 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(46vw,520px)] xl:w-[min(27vw,520px)]'
+    : 'w-28 sm:w-32 [@media(max-height:500px)]:w-10 lg:w-[min(260px,36vh)] xl:w-[min(310px,33vh)]';
   return (
     <div className="h-full flex flex-col pb-1 [@media(max-height:500px)]:pb-0">
       <div className="shrink-0 text-center pt-1 pb-1 sm:pt-2 sm:pb-3 [@media(max-height:700px)]:py-0 [@media(max-height:500px)]:py-0">
@@ -30,7 +30,7 @@ export const ConfirmStep: React.FC = () => {
         <h2 className="font-editorial text-[clamp(22px,3vw,40px)] [@media(max-height:500px)]:text-lg leading-none text-black font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase">
           {t.step4Title}
         </h2>
-        <p className="mt-1 text-[10px] sm:text-[11px] [@media(max-height:500px)]:hidden text-black/45 font-mono tracking-wider">
+        <p className="mt-1 text-[10px] sm:text-[11px] [@media(max-width:639px)]:hidden [@media(max-height:500px)]:hidden text-black/45 font-mono tracking-wider">
           {t.step4Subtitle}
         </p>
       </div>
@@ -42,13 +42,13 @@ export const ConfirmStep: React.FC = () => {
           <div className="relative border border-[#C5A880]/45 bg-white/70 p-2.5 sm:p-4 [@media(max-height:500px)]:p-1 shadow-[0_18px_45px_rgba(12,12,12,0.09)]">
             {renderCustomFrame(frameSizeClass)}
           </div>
-          <div className={`mt-2.5 [@media(max-height:500px)]:hidden flex ${frameSizeClass} items-center gap-2`}>
+          <div className={`mt-2.5 [@media(max-width:639px)]:hidden [@media(max-height:500px)]:hidden flex ${frameSizeClass} items-center gap-2`}>
             <span className="h-px flex-1 bg-[#C5A880]/45" />
             <span className="font-script text-lg sm:text-xl leading-none text-black/70">studio</span>
             <span className="h-px flex-1 bg-[#C5A880]/45" />
           </div>
         </div>
-        <aside className="order-2 lg:order-2 xl:order-3 lg:col-start-2 xl:col-start-3 justify-self-center w-full lg:w-[320px] xl:w-[360px] max-w-full min-h-0 flex flex-col gap-3 md:gap-4 [@media(max-height:700px)]:gap-2 [@media(max-height:500px)]:gap-1.5">
+        <aside className="order-2 lg:order-2 xl:order-3 lg:col-start-2 xl:col-start-3 justify-self-center w-full lg:w-[320px] xl:w-[360px] max-w-full min-h-0 flex flex-col gap-3 md:gap-4 [@media(max-width:639px)]:gap-1 [@media(max-height:500px)]:gap-1">
           <div className="flex items-center justify-between border-b border-black/10 pb-2 [@media(max-height:500px)]:pb-1">
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] text-black/50">
               {t.quantityLabel}
@@ -56,7 +56,7 @@ export const ConfirmStep: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setPrintCopies(Math.max(1, printCopies - 1))}
-                className="w-8 h-8 min-w-11 min-h-11 [@media(max-height:500px)]:min-w-11 [@media(max-height:500px)]:min-h-11 rounded-full border border-black/25 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
+                className="w-8 h-8 min-w-11 min-h-11 rounded-full border border-black/25 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -65,7 +65,7 @@ export const ConfirmStep: React.FC = () => {
               </span>
               <button
                 onClick={() => setPrintCopies(Math.min(20, printCopies + 1))}
-                className="w-8 h-8 min-w-11 min-h-11 [@media(max-height:500px)]:min-w-11 [@media(max-height:500px)]:min-h-11 rounded-full border border-black/25 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
+                className="w-8 h-8 min-w-11 min-h-11 rounded-full border border-black/25 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -82,13 +82,13 @@ export const ConfirmStep: React.FC = () => {
                 {String(shots.length).padStart(2, '0')}
               </span>
             </div>
-            <div className="grid gap-1.5 md:gap-2 [@media(max-height:500px)]:gap-1" style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}>
+            <div className="grid gap-1.5 md:gap-2 [@media(max-height:500px)]:gap-0.5" style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}>
               {shots.map((shot, idx) => (
-                <div key={idx} className={`group relative border border-black/15 bg-stone-100 overflow-hidden ${columnCount === 1 ? 'h-[clamp(70px,13vh,104px)] [@media(max-height:500px)]:h-[clamp(28px,5vh,38px)]' : 'h-[clamp(52px,10vh,84px)] [@media(max-height:500px)]:h-[clamp(20px,4vh,30px)]'}`} style={{ aspectRatio: thumbAspect }}>
+                <div key={idx} className={`group relative border border-black/15 bg-stone-100 overflow-hidden ${columnCount === 1 ? 'h-[clamp(70px,13vh,104px)] [@media(max-width:1023px)]:h-[clamp(28px,5vh,60px)] [@media(max-height:500px)]:!h-[clamp(28px,5vh,38px)]' : 'h-[clamp(52px,10vh,84px)] [@media(max-width:1023px)]:h-[clamp(28px,5vh,60px)] [@media(max-height:500px)]:!h-[clamp(20px,4vh,30px)]'}`} style={{ aspectRatio: thumbAspect }}>
                   <img src={shot} alt={t.thumbAlt.replace('{n}', String(idx + 1))} decoding="async" style={getFilterStyle()} className="w-full h-full object-cover" />
                   <button
                     onClick={() => goToRetake(idx)}
-                    className="absolute inset-0 bg-black/70 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] min-h-11 min-w-11"
+                    className="absolute inset-0 bg-black/70 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] min-h-11 min-w-11 [@media(max-width:639px)]:min-h-8 [@media(max-width:639px)]:min-w-8 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:min-w-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span className="font-mono text-[8px] uppercase tracking-wider">{t.changePhoto}</span>

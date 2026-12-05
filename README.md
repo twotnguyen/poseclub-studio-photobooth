@@ -30,6 +30,7 @@ Mỗi chức năng hoạt động trên một đường dẫn URL độc lập, 
 * `/` hoặc `/home`: **✦ HOME / TRANG CHỦ** — Màn hình chào đón theo thiết kế Canva Flow Frame (chữ ký `Poseclub`, camera doodle, nút `✦ START`).
 * `/photobooth`: **✦ PHOTOBOOTH / BUỒNG CHỤP** — redirect tới `/photobooth/frame`; 4 bước là 4 route riêng: `/frame` (chọn bố cục), `/theme` (khung + filter + chữ), `/capture` (camera/upload), `/confirm` (xác nhận + in/tải). `/booth` và `/booth/*` redirect về bước đầu. Trạng thái (khung, ảnh đã chụp, chữ tùy biến) được giữ qua `BoothProvider` khi đổi route.
 * `/studio`: **✦ FULLERTON STUDIO** — Thông tin địa chỉ showroom 1327 S Harbor Blvd, bản đồ Google Maps, giờ mở cửa.
+* `/studio-3d`: **✦ 3D STUDIO MODEL** — Mô hình 3D buồng chụp, mở từ nút “Xem mô hình 3D” trên trang studio.
 * `/how-to-use` (alias `/guide`): **✦ HOW TO USE / HƯỚNG DẪN** — 3 bước hướng dẫn trải nghiệm. `/guide` là alias trỏ tới cùng nội dung; navigation vẫn highlight `/how-to-use`.
 
 ### 🌐 3. Hỗ trợ Song ngữ tức thời (Instant Bilingual VI / EN)
@@ -88,6 +89,7 @@ Mỗi chức năng hoạt động trên một đường dẫn URL độc lập, 
 * **Styling**: Tailwind CSS
 * **Routing**: React Router DOM (v7)
 * **Icons**: Lucide React + Custom SVGs
+* **3D**: Three.js + Orbit Controls, tải lười qua route `/studio-3d`
 * **Graphics & Export**: HTML5 Canvas API thuần, Web Audio API
 * **Fonts**: Playfair Display, Cormorant Garamond, Alex Brush, Pinyon Script, Inter
 

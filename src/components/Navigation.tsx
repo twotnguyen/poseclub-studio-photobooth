@@ -47,7 +47,9 @@ export const Navigation: React.FC<NavigationProps> = ({
         ? `/photobooth${rawPath.slice('/booth'.length)}`
         : rawPath === '/guide'
           ? '/how-to-use'
-          : rawPath;
+          : rawPath === '/studio-3d'
+            ? '/studio'
+            : rawPath;
 
   const tabs = [
     { path: '/', label: t.nav.home },

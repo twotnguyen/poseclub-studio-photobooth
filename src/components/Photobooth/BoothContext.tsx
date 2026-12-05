@@ -200,7 +200,7 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
     setCameraError(null);
     const generation = ++cameraGenerationRef.current;
     let stream: MediaStream | null = null;
-    let previous: MediaStream | null = null;
+    const previous = streamRef.current;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1920 }, height: { ideal: 1440 }, facingMode: facingModeRef.current },
@@ -210,7 +210,6 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
-      previous = streamRef.current;
       streamRef.current = stream;
       stream.getTracks().forEach((track) => {
         track.addEventListener('ended', () => {
@@ -279,7 +278,8 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
       setRetakeIndex(null);
       sessionRef.current = false;
       setIsSessionActive(false);
-      goTo('confirm');
+      if (isStripComplete(shots, totalShots)) goTo('confirm');
+      else scheduleTimeout(() => captureFnRef.current(), 1000);
       return;
     }
 
@@ -299,7 +299,7 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
         goTo('confirm');
       }, 600);
     }
-  }, [goTo, totalShots, scheduleTimeout]);
+  }, [goTo, totalShots, scheduleTimeout, shots]);
 
   const startNewStrip = useCallback(() => {
     shotIndexRef.current = 0;
@@ -356,6 +356,7 @@ export const BoothProvider: React.FC<BoothProviderProps> = ({ language, onBackTo
   captureFnRef.current = triggerCapture;
 
   const startRetake = useCallback((idx: number) => {
+    if (!streamRef.current) return;
     retakeRef.current = idx;
     setRetakeIndex(idx);
     captureFnRef.current();

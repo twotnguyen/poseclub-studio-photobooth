@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
 import { Navigation } from './components/Navigation';
 import { Language } from './i18n/translations';
@@ -11,6 +11,9 @@ import { CaptureStep } from './components/Photobooth/steps/CaptureStep';
 import { ConfirmStep } from './components/Photobooth/steps/ConfirmStep';
 import { GuideTab } from './components/tabs/GuideTab';
 import { sounds } from './components/Photobooth/SoundEffects';
+const Studio3DTab = lazy(() =>
+  import('./components/tabs/Studio3DTab').then((module) => ({ default: module.Studio3DTab }))
+);
 
 const LANGUAGE_KEY = 'poseclub_lang';
 const MUTED_KEY = 'poseclub_muted';
@@ -99,6 +102,7 @@ export default function App() {
           <Route path="/booth" element={<Navigate to="/photobooth/frame" replace />} />
           <Route path="/booth/*" element={<Navigate to="/photobooth/frame" replace />} />
           <Route path="/studio" element={<StudioTab language={language} />} />
+          <Route path="/studio-3d" element={<Suspense fallback={<div className="h-full w-full bg-[#e6a2b8]" />}><Studio3DTab language={language} /></Suspense>} />
           <Route path="/how-to-use" element={guideTab} />
           <Route path="/guide" element={guideTab} />
           <Route path="*" element={<Navigate to="/" replace />} />

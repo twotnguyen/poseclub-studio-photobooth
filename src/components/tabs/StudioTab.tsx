@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { MapPin, Clock, Navigation, Check, Copy, ArrowUpRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, Clock, Navigation, Check, Copy, ArrowUpRight, Box } from 'lucide-react';
 import { InstagramIcon } from '../icons/InstagramIcon';
 import { STUDIO_CONFIG } from '../../config/studio';
 import { Language, TRANSLATIONS } from '../../i18n/translations';
@@ -10,6 +11,7 @@ interface StudioTabProps {
 
 export const StudioTab: React.FC<StudioTabProps> = ({ language }) => {
   const t = TRANSLATIONS[language].studio;
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -130,6 +132,15 @@ export const StudioTab: React.FC<StudioTabProps> = ({ language }) => {
         <div className="studio-tab__card md:col-span-7 bg-white border border-black/15 rounded-2xl overflow-hidden flex flex-col shadow-sm">
           {/* Map & Visual */}
           <div className="studio-tab__map w-full relative flex-1 min-h-0 sm:min-h-[240px] bg-[#EFECE6] flex items-center justify-center overflow-hidden">
+            <button
+              type="button"
+              aria-label={t.view3d}
+              onClick={() => navigate('/studio-3d')}
+              className="absolute left-3 top-3 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/80 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black sm:text-xs [@media(max-height:500px)]:px-2"
+            >
+              <Box className="w-3.5 h-3.5" />
+              <span className="[@media(max-height:500px)]:hidden">{t.view3d}</span>
+            </button>
             <iframe
               title={t.mapTitle}
               src={STUDIO_CONFIG.mapsEmbedUrl}

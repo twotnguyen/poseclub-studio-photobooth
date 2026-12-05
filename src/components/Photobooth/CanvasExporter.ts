@@ -222,4 +222,6 @@ export const printCanvas = async (
   const url = URL.createObjectURL(await toDpiPngBlob(canvas));
   printWindow.document.write(buildPrintDocument(url, copies, strings));
   printWindow.document.close();
+  // Fallback: the print window may close before its inline script revokes the URL.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
