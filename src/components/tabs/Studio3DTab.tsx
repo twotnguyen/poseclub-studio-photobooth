@@ -13,9 +13,11 @@ type PresetView = 'overview' | 'machine';
 type ViewName = PresetView | 'first';
 
 const VIEWS: Record<PresetView, { position: [number, number, number]; target: [number, number, number] }> = {
-  overview: { position: [-0.5, 2.8, 9.8], target: [1.5, 1.7, -1.2] },
-  machine: { position: [1, 2.9, 3.5], target: [5, 1.9, -1.5] },
+  overview: { position: [-2.5, 2.8, 9.8], target: [-0.5, 1.7, -1.2] },
+  machine: { position: [1, 2.9, 3.5], target: [1.3, 1.9, -1.5] },
 };
+const AVATAR_SCALE = (3.45 * 0.8) / 1.705; // 80% of the booth canopy height
+const FIRST_PERSON_EYE_HEIGHT = 1.48 * AVATAR_SCALE;
 
 export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
   const t = TRANSLATIONS[language].threeD;
@@ -98,7 +100,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       const [tx, ty, tz] = VIEWS[view].target;
       const aspect = camera.aspect || 1;
       const portrait = aspect < 0.8;
-      const focusX = portrait ? (view === 'machine' ? 4.8 : 1.5) : tx;
+      const focusX = portrait ? (view === 'machine' ? 1.3 : -0.5) : tx;
       const focus = new THREE.Vector3(focusX, ty, tz);
       const destination = new THREE.Vector3(px, py, pz);
       if (portrait) destination.sub(focus).multiplyScalar(Math.min(1.8, 0.9 / aspect)).add(focus);
@@ -214,24 +216,25 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     });
     tileTexture.wrapS = THREE.RepeatWrapping;
     tileTexture.wrapT = THREE.RepeatWrapping;
-    tileTexture.repeat.set(3, 6);
+    tileTexture.repeat.set(2, 6);
 
-    const floor = addBox(room, 12, 0.08, 16, mat('#ffffff', { map: tileTexture, roughness: 0.55 }), 0, -0.04, 1);
+    const floor = addBox(room, 8, 0.08, 16, mat('#ffffff', { map: tileTexture, roughness: 0.55 }), -2, -0.04, 1);
     floor.castShadow = false;
-    const backWall = addBox(room, 12, 4.2, 0.12, pink, 0, 2.1, -5);
+    const backWall = addBox(room, 8, 4.2, 0.12, pink, -2, 2.1, -5);
     backWall.castShadow = false;
     const leftWall = addBox(room, 0.12, 4.2, 16, pink, -6, 2.1, 1);
     leftWall.castShadow = false;
-    const rightWall = addBox(room, 0.12, 4.2, 16, pink, 6, 2.1, 1);
+    const rightWall = addBox(room, 0.12, 4.2, 16, pink, 2, 2.1, 1);
     rightWall.castShadow = false;
-    addBox(room, 12, 0.1, 16, mat('#e8a45d', { emissive: '#e8a45d', emissiveIntensity: 0.75, roughness: 1 }), 0, 4.22, 1).castShadow = false;
-    addBox(room, 12, 0.18, 0.14, white, 0, 0.09, -4.93);
+    addBox(room, 8, 0.1, 16, mat('#e8a45d', { emissive: '#e8a45d', emissiveIntensity: 0.75, roughness: 1 }), -2, 4.22, 1).castShadow = false;
+    addBox(room, 8, 0.18, 0.14, white, -2, 0.09, -4.93);
     addBox(room, 0.14, 0.18, 16, white, -5.93, 0.09, 1);
-    addBox(room, 0.14, 0.18, 16, white, 5.93, 0.09, 1);
+    addBox(room, 0.14, 0.18, 16, white, 1.93, 0.09, 1);
     // Walkable visitor avatar.
     const avatar = new THREE.Group();
     avatar.position.set(-4.9, 0, -4.1);
     avatar.rotation.y = 1.1;
+    avatar.scale.setScalar(AVATAR_SCALE);
     room.add(avatar);
     const skin = mat('#e8bb9a', { roughness: 0.8 });
     const outfit = mat('#242226', { roughness: 0.9 });
@@ -330,7 +333,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
 
     // Brass chandelier with glowing bulbs.
     const chandelier = new THREE.Group();
-    chandelier.position.set(-0.7, 0, -2);
+    chandelier.position.set(-2.7, 0, -2);
     room.add(chandelier);
     addBox(chandelier, 0.04, 1.1, 0.04, gold, 0, 3.67, 0);
     addBox(chandelier, 1.9, 0.035, 0.035, gold, 0, 3.16, 0);
@@ -343,7 +346,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       chandelier.add(bulb);
     }
     const chandelierLight = new THREE.PointLight('#ffd5a0', 22, 9, 2);
-    chandelierLight.position.set(-0.7, 3.05, -2);
+    chandelierLight.position.set(-2.7, 3.05, -2);
     scene.add(chandelierLight);
 
     // Round velvet stool with props tray.
@@ -373,7 +376,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
 
     // Gold display shelf with small props.
     const shelf = new THREE.Group();
-    shelf.position.set(5.55, 0, -3.5);
+    shelf.position.set(1.55, 0, -3.5);
     room.add(shelf);
     shelf.rotation.y = -Math.PI / 2;
     for (const x of [-0.68, 0.68]) addBox(shelf, 0.045, 2.1, 0.05, gold, x, 1.05, 0);
@@ -405,11 +408,11 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         ctx.restore();
       }
     });
-    addBox(room, 0.06, 1.5, 1.8, mat('#ffffff', { map: corkTexture }), 5.89, 2.5, 0.9);
+    addBox(room, 0.06, 1.5, 1.8, mat('#ffffff', { map: corkTexture }), 1.89, 2.5, 0.9);
 
     // The photobooth machine itself.
     const machine = new THREE.Group();
-    machine.position.set(5.3, 0, -1.5);
+    machine.position.set(1.3, 0, -1.5);
     machine.rotation.y = -Math.PI / 2;
     room.add(machine);
     addBox(machine, 2, 1.35, 1.25, white, 0, 0.675, 0);
@@ -502,7 +505,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     // Lighting: soft ambient fill, one key light and the practical lights above.
     scene.add(new THREE.HemisphereLight('#fff1f6', '#4b3c42', 1.5));
     const key = new THREE.DirectionalLight('#fff5e9', 2.1);
-    key.position.set(4, 7, 6);
+    key.position.set(2, 7, 6);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -9;
@@ -583,9 +586,9 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         const rightVector = new THREE.Vector3().crossVectors(forwardVector, new THREE.Vector3(0, 1, 0)).normalize();
         const direction = forwardVector.multiplyScalar(forward).addScaledVector(rightVector, right).normalize();
         avatar.position.addScaledVector(direction, delta * 1.8);
-        avatar.position.x = Math.max(-5.2, Math.min(5.2, avatar.position.x));
+        avatar.position.x = Math.max(-5.2, Math.min(1.2, avatar.position.x));
         avatar.position.z = Math.max(-4.3, Math.min(6.2, avatar.position.z));
-        for (const [cx, cz, radius] of [[5.3, -1.5, 1.3], [-2.9, 0.7, 0.85]]) {
+        for (const [cx, cz, radius] of [[1.3, -1.5, 1.3], [-2.9, 0.7, 0.85]]) {
           const dx = avatar.position.x - cx;
           const dz = avatar.position.z - cz;
           const distance = Math.hypot(dx, dz);
@@ -609,7 +612,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       if (firstPerson) {
         avatar.rotation.y = lookYaw;
         const facing = new THREE.Vector3(Math.sin(lookYaw), 0, Math.cos(lookYaw));
-        camera.position.set(avatar.position.x, avatar.position.y + 1.48, avatar.position.z).addScaledVector(facing, 0.05);
+        camera.position.set(avatar.position.x, avatar.position.y + FIRST_PERSON_EYE_HEIGHT, avatar.position.z).addScaledVector(facing, 0.05);
         const lookAt = camera.position.clone().addScaledVector(facing, 3);
         lookAt.y = camera.position.y - 0.05;
         camera.lookAt(lookAt);
