@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Box, Eye, Focus, Grid2X2 } from 'lucide-react';
+import { ArrowLeft, Eye, User } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Language, TRANSLATIONS } from '../../i18n/translations';
@@ -9,13 +9,11 @@ interface Studio3DTabProps {
   language: Language;
 }
 
-type PresetView = 'overview' | 'machine';
-type ViewName = PresetView | 'first';
+type ViewName = 'third' | 'first';
 
-const VIEWS: Record<PresetView, { position: [number, number, number]; target: [number, number, number] }> = {
-  overview: { position: [-2.5, 2.8, 9.8], target: [-0.5, 1.7, -1.2] },
-  machine: { position: [-2.1, 2.9, 1.3], target: [1.49, 2.05, -1.5] },
-};
+const THIRD_PERSON_DISTANCE = 5.5;
+const THIRD_PERSON_CAMERA_HEIGHT = 3.9;
+const THIRD_PERSON_TARGET_HEIGHT = 1.8;
 const AVATAR_SCALE = (3.7 * 0.8) / 1.705; // 80% of the booth canopy height
 const FIRST_PERSON_EYE_HEIGHT = 1.48 * AVATAR_SCALE;
 
@@ -23,17 +21,12 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
   const t = TRANSLATIONS[language].threeD;
   const containerRef = useRef<HTMLDivElement>(null);
   const frameViewRef = useRef<(view: ViewName) => void>(() => {});
-  const [following, setFollowing] = useState(true);
+  const [view, setView] = useState<ViewName>('first');
   const [webglError, setWebglError] = useState(false);
-  const followRef = useRef(true);
   const inputRef = useRef({ forward: 0, right: 0 });
   const setDirection = (forward: number, right: number): void => {
     inputRef.current.forward = forward;
     inputRef.current.right = right;
-  };
-  const toggleFollow = (): void => {
-    followRef.current = !followRef.current;
-    setFollowing(followRef.current);
   };
   const directionProps = (forward: number, right: number) => ({
     onPointerDown: () => setDirection(forward, right),
@@ -99,16 +92,9 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       }
       firstPerson = false;
       controls.enabled = true;
-      const [px, py, pz] = VIEWS[view].position;
-      const [tx, ty, tz] = VIEWS[view].target;
-      const aspect = camera.aspect || 1;
-      const portrait = aspect < 0.8;
-      const focusX = portrait ? (view === 'machine' ? 1.49 : -0.5) : tx;
-      const focus = new THREE.Vector3(focusX, ty, tz);
-      const destination = new THREE.Vector3(px, py, pz);
-      if (portrait) destination.sub(focus).multiplyScalar(Math.min(1.8, 0.9 / aspect)).add(focus);
-      camera.position.copy(destination);
-      controls.target.copy(focus);
+      const behind = new THREE.Vector3(-Math.sin(avatar.rotation.y), 0, -Math.cos(avatar.rotation.y));
+      controls.target.copy(avatar.position).setY(THIRD_PERSON_TARGET_HEIGHT);
+      camera.position.copy(avatar.position).addScaledVector(behind, THIRD_PERSON_DISTANCE).setY(THIRD_PERSON_CAMERA_HEIGHT);
       controls.update();
     };
     frameViewRef.current = frameView;
@@ -136,8 +122,6 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     controls.maxDistance = 13;
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.minAzimuthAngle = -1.5;
-    controls.maxAzimuthAngle = 1.2;
     controls.update();
 
     const textures: THREE.Texture[] = [];
@@ -823,7 +807,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
       renderer.setSize(width, height);
     };
     resize();
-    frameView('overview');
+    frameView('first');
     const observer = new ResizeObserver(resize);
     observer.observe(container);
 
@@ -931,11 +915,14 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
           orbitSpherical.radius = Math.max(controls.minDistance, Math.min(controls.maxDistance, orbitSpherical.radius));
           camera.position.copy(controls.target).add(orbitOffset.setFromSpherical(orbitSpherical));
         }
-        if (followRef.current) {
-          camera.position.add(followDelta);
-          controls.target.add(followDelta);
-        }
+        camera.position.add(followDelta);
+        controls.target.add(followDelta);
         controls.update();
+        camera.position.set(
+          Math.max(-5.7, Math.min(1.7, camera.position.x)),
+          Math.min(5.2, camera.position.y),
+          Math.max(-4.7, Math.min(8.8, camera.position.z))
+        );
       }
       avatar.visible = !firstPerson;
       lastAvatarPosition.copy(avatar.position);
@@ -986,16 +973,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     <div className="relative h-full w-full overflow-hidden bg-[#e6a2b8]">
       <div ref={containerRef} className="absolute inset-0" style={{ touchAction: 'none' }} role="img" aria-label={t.canvasLabel} tabIndex={0} />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3 sm:p-5">
-        <div className="pointer-events-auto rounded-xl bg-[#FAF8F5]/90 px-3 py-2 sm:px-5 sm:py-3 shadow-sm">
-          <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-black/50 uppercase">
-            {t.badge}
-          </span>
-          <h2 className="font-editorial text-lg sm:text-2xl text-black leading-tight">{t.title}</h2>
-          <p className="text-[10px] sm:text-xs text-black/60 [@media(max-height:500px)]:hidden">
-            {t.subtitle}
-          </p>
-        </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-end p-3 sm:p-5">
         <Link
           to="/studio"
           className="pointer-events-auto inline-flex items-center min-h-11 gap-1.5 rounded-full bg-[#FAF8F5]/90 px-3 sm:px-4 text-xs font-mono text-black shadow-sm hover:bg-white"
@@ -1005,14 +983,7 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         </Link>
       </div>
 
-      <div className="absolute bottom-16 left-3 flex flex-col items-center gap-1 sm:bottom-20 sm:left-5 sm:gap-2">
-        <button
-          type="button"
-          onClick={toggleFollow}
-          className="min-h-8 rounded-full border border-black/20 bg-[#FAF8F5]/90 px-2.5 text-[10px] font-mono text-black"
-        >
-          {following ? t.followOn : t.followOff}
-        </button>
+      <div className="absolute bottom-3 left-3 flex flex-col items-center gap-1 sm:bottom-20 sm:left-5 sm:gap-2 xl:bottom-5">
         <div className="grid w-[138px] grid-cols-3 gap-1">
           <span />
           <button type="button" aria-label={t.moveUp} {...directionProps(1, 0)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">↑</button>
@@ -1023,35 +994,19 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         </div>
         <span className="hidden rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-mono text-white sm:block">{t.moveHint}</span>
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 p-3 sm:p-5">
+      <div className="absolute bottom-0 right-0 flex flex-col items-end gap-2 p-3 sm:inset-x-0 sm:flex-row sm:items-center sm:justify-center sm:p-5">
         <button
           type="button"
-          onClick={() => frameViewRef.current('overview')}
+          onClick={() => {
+            const next = view === 'first' ? 'third' : 'first';
+            setView(next);
+            frameViewRef.current(next);
+          }}
           className="inline-flex items-center min-h-11 gap-1.5 rounded-full border border-black/20 bg-[#FAF8F5]/90 px-3 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
         >
-          <Grid2X2 className="w-3.5 h-3.5" />
-          <span>{t.overview}</span>
+          {view === 'first' ? <User className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          <span>{view === 'first' ? t.thirdPerson : t.firstPerson}</span>
         </button>
-        <button
-          type="button"
-          onClick={() => frameViewRef.current('machine')}
-          className="inline-flex items-center min-h-11 gap-1.5 rounded-full border border-black/20 bg-[#FAF8F5]/90 px-3 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
-        >
-          <Focus className="w-3.5 h-3.5" />
-          <span>{t.machine}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => frameViewRef.current('first')}
-          className="inline-flex items-center min-h-11 gap-1.5 rounded-full border border-black/20 bg-[#FAF8F5]/90 px-3 sm:px-4 text-[11px] sm:text-xs font-mono text-black hover:bg-white"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>{t.firstPerson}</span>
-        </button>
-        <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 text-[11px] font-mono text-white">
-          <Box className="w-3.5 h-3.5" />
-          {t.hint}
-        </span>
       </div>
     </div>
   );
