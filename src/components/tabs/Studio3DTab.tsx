@@ -660,6 +660,50 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     });
     addBox(room, 0.06, 1.5, 1.8, mat('#ffffff', { map: corkTexture }), 1.89, 2.5, 0.9);
 
+    // Pink neon signs: glowing script wordmark drawn on a transparent canvas, one small on the right wall, one wall-sized on the front wall.
+    const addNeonSign = (
+      planeSize: number, fontScale: number,
+      x: number, y: number, z: number, rotationY: number,
+      lightPosition: THREE.Vector3, lightIntensity: number
+    ) => {
+      const draw = (ctx: CanvasRenderingContext2D, size: number) => {
+        ctx.clearRect(0, 0, size, size);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const [blur, color] of [[70, '#ff2d8a'], [30, '#ff5fa8'], [0, '#fff0f7']] as const) {
+          ctx.shadowColor = '#ff2d8a';
+          ctx.shadowBlur = blur;
+          ctx.fillStyle = color;
+          ctx.font = `${size * 0.26 * fontScale}px "Alex Brush", "Pinyon Script", cursive`;
+          ctx.fillText('Poseclub', size / 2, size * 0.46);
+          ctx.font = `${size * 0.05 * fontScale}px sans-serif`;
+          ctx.fillText('P H O T O B O O T H', size / 2, size * 0.66);
+        }
+      };
+      const texture = makeTexture(draw, 1024);
+      void document.fonts?.load('200px "Alex Brush"').then(() => {
+        const context = (texture.image as HTMLCanvasElement).getContext('2d');
+        if (context) {
+          draw(context, 1024);
+          texture.needsUpdate = true;
+        }
+      });
+      addPlane(
+        room, planeSize, planeSize,
+        new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }),
+        x, y, z, 0, rotationY
+      );
+      const light = new THREE.PointLight('#ff4f9a', lightIntensity, 8, 2);
+      light.position.copy(lightPosition);
+      scene.add(light);
+    };
+    addNeonSign(2.2, 1, 1.93, 2.6, 3.4, -Math.PI / 2, new THREE.Vector3(1.5, 2.6, 3.4), 6);
+
+    // Front wall (single-sided so the overview camera outside the room still sees in) carrying the wall-sized neon.
+    addPlane(room, 8, 5.4, pink, -2, 2.7, 9, 0, Math.PI);
+    addBox(room, 8, 0.18, 0.14, white, -2, 0.09, 8.93);
+    addNeonSign(8, 1.1, -2, 2.7, 8.97, Math.PI, new THREE.Vector3(-2, 2.7, 8), 10);
+
     // The photobooth machine: the side profile of the real booth, extruded across its width.
     const machine = new THREE.Group();
     machine.position.set(1.49, 0, -1.5);
