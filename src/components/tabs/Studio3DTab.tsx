@@ -16,6 +16,8 @@ const THIRD_PERSON_CAMERA_HEIGHT = 3.9;
 const THIRD_PERSON_TARGET_HEIGHT = 1.8;
 const AVATAR_SCALE = (3.7 * 0.8) / 1.705; // 80% of the booth canopy height
 const FIRST_PERSON_EYE_HEIGHT = 1.48 * AVATAR_SCALE;
+const TOUCH_CONTROLS_QUERY = '(pointer: coarse), (max-height: 500px)';
+const JOYSTICK_KNOB_RADIUS = 24;
 
 export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
   const t = TRANSLATIONS[language].threeD;
@@ -42,6 +44,32 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
     },
     onBlur: () => setDirection(0, 0),
   });
+  const joystickRef = useRef<HTMLDivElement>(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const [touchControls, setTouchControls] = useState(() => window.matchMedia(TOUCH_CONTROLS_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(TOUCH_CONTROLS_QUERY);
+    const update = (): void => setTouchControls(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const moveJoystick = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const rect = joystickRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const travel = rect.width / 2 - JOYSTICK_KNOB_RADIUS;
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const scale = Math.min(1, travel / (Math.hypot(dx, dy) || 1));
+    const x = dx * scale;
+    const y = dy * scale;
+    setKnob({ x, y });
+    const magnitude = Math.hypot(x, y) / travel;
+    setDirection(magnitude < 0.2 ? 0 : -y / travel, magnitude < 0.2 ? 0 : x / travel);
+  };
+  const releaseJoystick = (): void => {
+    setKnob({ x: 0, y: 0 });
+    setDirection(0, 0);
+  };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -1043,17 +1071,40 @@ export const Studio3DTab: React.FC<Studio3DTabProps> = ({ language }) => {
         </Link>
       </div>
 
-      <div className="absolute bottom-3 left-3 flex flex-col items-center gap-1 sm:bottom-20 sm:left-5 sm:gap-2 xl:bottom-5">
-        <div className="grid w-[138px] grid-cols-3 gap-1">
-          <span />
-          <button type="button" aria-label={t.moveUp} {...directionProps(1, 0)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">↑</button>
-          <span />
-          <button type="button" aria-label={t.moveLeft} {...directionProps(0, -1)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">←</button>
-          <button type="button" aria-label={t.moveDown} {...directionProps(-1, 0)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">↓</button>
-          <button type="button" aria-label={t.moveRight} {...directionProps(0, 1)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">→</button>
+      {touchControls ? (
+        <div
+          ref={joystickRef}
+          role="group"
+          aria-label={t.joystick}
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            moveJoystick(event);
+          }}
+          onPointerMove={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) moveJoystick(event);
+          }}
+          onPointerUp={releaseJoystick}
+          onPointerCancel={releaseJoystick}
+          className="absolute bottom-3 left-3 h-28 w-28 touch-none rounded-full border border-black/20 bg-[#FAF8F5]/60 backdrop-blur-sm sm:bottom-5 sm:left-5"
+        >
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 -ml-6 -mt-6 h-12 w-12 rounded-full border border-black/20 bg-[#FAF8F5] shadow-md"
+            style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
+          />
         </div>
-        <span className="hidden rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-mono text-white sm:block">{t.moveHint}</span>
-      </div>
+      ) : (
+        <div className="absolute bottom-3 left-3 flex flex-col items-center gap-1 sm:bottom-20 sm:left-5 sm:gap-2 xl:bottom-5">
+          <div className="grid w-[138px] grid-cols-3 gap-1">
+            <span />
+            <button type="button" aria-label={t.moveUp} {...directionProps(1, 0)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">↑</button>
+            <span />
+            <button type="button" aria-label={t.moveLeft} {...directionProps(0, -1)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">←</button>
+            <button type="button" aria-label={t.moveDown} {...directionProps(-1, 0)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">↓</button>
+            <button type="button" aria-label={t.moveRight} {...directionProps(0, 1)} className="h-11 rounded-full border border-black/20 bg-[#FAF8F5]/90 font-mono text-lg text-black">→</button>
+          </div>
+          <span className="hidden rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-mono text-white sm:block">{t.moveHint}</span>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => captureRef.current()}
