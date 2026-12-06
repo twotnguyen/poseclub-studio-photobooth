@@ -45,6 +45,29 @@ export const CaptureStep: React.FC = () => {
         </div>
 
         <div className="order-1 md:order-2 w-full md:w-auto md:justify-self-center flex flex-col items-center justify-center">
+          <div className="mb-2 flex items-center justify-center gap-2 [@media(max-height:500px)]:mb-1">
+            <button
+              onClick={() => setIsMirror(!isMirror)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black transition-colors cursor-pointer"
+              title={t.mirrorTip}
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setCountdownDuration(countdownDuration === 3 ? 5 : 3)}
+              aria-label={t.countdownLabel}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white text-[11px] font-mono hover:bg-black transition-colors cursor-pointer"
+            >
+              {countdownDuration}s
+            </button>
+            <button
+              onClick={toggleCameraFacing}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black transition-colors cursor-pointer"
+              title={facingMode === 'user' ? t.cameraBack : t.cameraFront}
+            >
+              <SwitchCamera className="w-3.5 h-3.5" />
+            </button>
+          </div>
           <div
             className="relative w-full h-auto max-h-[min(50dvh,440px)] [@media(max-height:500px)]:max-h-[36vh] md:w-auto md:h-[min(46vh,400px)] overflow-hidden border-2 border-black bg-black shadow-2xl flex items-center justify-center"
             style={{ aspectRatio: cameraRatio }}
@@ -72,29 +95,6 @@ export const CaptureStep: React.FC = () => {
               </div>
             )}
 
-            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setIsMirror(!isMirror)}
-                className="p-1.5 sm:p-2 min-w-11 min-h-11 rounded-full bg-black/60 text-white hover:bg-black transition-colors cursor-pointer"
-                title={t.mirrorTip}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setCountdownDuration(countdownDuration === 3 ? 5 : 3)}
-                aria-label={t.countdownLabel}
-                className="px-2 sm:px-2.5 py-1 min-w-11 min-h-11 rounded-full bg-black/60 text-white text-[10px] sm:text-[11px] font-mono hover:bg-black transition-colors cursor-pointer"
-              >
-                {countdownDuration}s
-              </button>
-              <button
-                onClick={toggleCameraFacing}
-                className="p-1.5 sm:p-2 min-w-11 min-h-11 rounded-full bg-black/60 text-white hover:bg-black transition-colors cursor-pointer"
-                title={facingMode === 'user' ? t.cameraBack : t.cameraFront}
-              >
-                <SwitchCamera className="w-3.5 h-3.5" />
-              </button>
-            </div>
 
             {!cameraActive && cameraError && (
               <div className="absolute inset-0 z-20 bg-stone-900 p-6 [@media(max-height:500px)]:p-2 flex flex-col items-center justify-center text-center space-y-3 [@media(max-height:500px)]:space-y-1 text-white">
